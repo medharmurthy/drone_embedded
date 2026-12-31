@@ -489,6 +489,46 @@
     .tech-promo strong { display: block; font-size: 13px; color: #fff; }
     .tech-promo span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
+    /* Virtual KY-023 Control Stick Widget */
+    .joy-layout {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+    .joy-pad {
+      width: 108px;
+      height: 108px;
+      background: var(--recessed);
+      border: 1px solid var(--border-hi);
+      border-radius: 4px;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      display: block;
+    }
+    .joy-pad.dragging { cursor: grabbing; border-color: var(--accent); }
+    .joy-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .joy-kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 4px 8px;
+    }
+    .joy-kv strong { color: var(--text); }
+    .joy-note { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
     @media (max-width: 960px) {
       .wrap { grid-template-columns: 1fr; }
     }
@@ -724,6 +764,38 @@
         </div>
       </section>
 
+      <!-- Animated & Draggable Virtual KY-023 Control Stick -->
+      <section class="card">
+        <div class="sb-head">
+          <span>Control Stick (KY-023)</span>
+          <span id="joyTag" class="tag mono">STANDBY</span>
+        </div>
+        <div class="joy-layout">
+          <svg id="joyPad" class="joy-pad" viewBox="0 0 108 108" aria-label="KY-023 Gimbal Control Stick">
+            <rect x="4" y="4" width="100" height="100" rx="2" fill="none" stroke="#1b2430" stroke-width="1" />
+            <circle cx="54" cy="54" r="38" fill="none" stroke="#253244" stroke-width="1.25" stroke-dasharray="3 3" />
+            <line x1="12" y1="54" x2="96" y2="54" stroke="#1e2938" stroke-width="1" />
+            <line x1="54" y1="12" x2="54" y2="96" stroke="#1e2938" stroke-width="1" />
+            <circle id="joyCmdGhost" cx="54" cy="54" r="4" fill="none" stroke="#22c55e" stroke-width="1.25" opacity="0" />
+            <line id="joyShaft" x1="54" y1="54" x2="54" y2="54" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+            <circle cx="54" cy="54" r="3.5" fill="#1e2938" stroke="#475569" stroke-width="1" />
+            <g id="joyKnob" transform="translate(54 54)">
+              <circle cx="0" cy="0" r="13" fill="#1c2635" stroke="#38bdf8" stroke-width="1.75" />
+              <circle cx="0" cy="0" r="5" fill="#38bdf8" />
+            </g>
+          </svg>
+          <div class="joy-stats">
+            <div class="joy-kv"><span>TURRET</span><strong id="joyDeg">150&deg;</strong></div>
+            <div class="joy-kv"><span>VRX / VRY</span><strong id="joyAdc">512 / 512</strong></div>
+            <button id="btnJoyFire" style="justify-content:center; padding:6px 8px; font-size:11.5px;">
+              <svg class="lucide lucide-sm"><use href="#i-crosshair"/></svg>
+              <span>Fire Laser (SW)</span>
+            </button>
+            <div class="joy-note">Follows turret during story; drag stick to aim in Free Play.</div>
+          </div>
+        </div>
+      </section>
+
       <!-- Live Plain-English Story Card -->
       <section class="card">
         <div class="sb-head"><span>What You Are Seeing</span></div>
@@ -874,6 +946,138 @@
       let cursorActive = false;
       let cursorX = 0, cursorY = 70;
       let sweepAngle = 0;
+
+      // Virtual KY-023 control stick state (-1..+1 normalized)
+      let joyNx = 0, joyNy = 0;
+      let joyDragging = false;
+      const elJoyPad = document.getElementById('joyPad');
+      const elJoyShaft = document.getElementById('joyShaft');
+      const elJoyKnob = document.getElementById('joyKnob');
+      const elJoyGhost = document.getElementById('joyCmdGhost');
+      const elJoyTag = document.getElementById('joyTag');
+      const elJoyDeg = document.getElementById('joyDeg');
+      const elJoyAdc = document.getElementById('joyAdc');
+
+      function updateJoystickWidget(realDtS) {
+        const maxR = 36;
+        if (joyDragging) {
+          if (Math.abs(joyNx) > 0.12) {
+            turretDeg = clamp(turretDeg - joyNx * Math.max(40, slewDps) * realDtS, 0, 180);
+            cmdDeg = turretDeg;
+          }
+        } else if ((phase === 'nolead' || phase === 'lead' || (phase === 'free' && !manualMode)) && drones.length > 0) {
+          // Mirror live turret heading automatically on the virtual gimbal stick
+          const targetNx = clamp((90 - turretDeg) / 90, -1, 1);
+          const targetNy = -0.32;
+          joyNx += (targetNx - joyNx) * clamp(realDtS * 12, 0, 1);
+          joyNy += (targetNy - joyNy) * clamp(realDtS * 12, 0, 1);
+        } else {
+          // Spring return to center
+          joyNx += (0 - joyNx) * clamp(realDtS * 12, 0, 1);
+          joyNy += (0 - joyNy) * clamp(realDtS * 12, 0, 1);
+        }
+
+        const kx = 54 + joyNx * maxR;
+        const ky = 54 + joyNy * maxR;
+        elJoyShaft.setAttribute('x2', kx.toFixed(1));
+        elJoyShaft.setAttribute('y2', ky.toFixed(1));
+        elJoyKnob.setAttribute('transform', `translate(${kx.toFixed(1)} ${ky.toFixed(1)})`);
+
+        const shaftCol = joyDragging ? '#0ea5e9'
+          : (phase === 'nolead') ? '#eab308'
+          : (phase === 'lead' || (phase === 'free' && predictionOn && !manualMode)) ? '#22c55e'
+          : '#38bdf8';
+        elJoyShaft.setAttribute('stroke', shaftCol);
+        elJoyKnob.querySelectorAll('circle')[0].setAttribute('stroke', shaftCol);
+        elJoyKnob.querySelectorAll('circle')[1].setAttribute('fill', shaftCol);
+
+        // Show subtle green ghost ring for predicted cmdDeg offset in Lead mode
+        if (!joyDragging && predictionOn && lockId >= 0 && !manualMode && (phase === 'lead' || phase === 'free')) {
+          const gNx = clamp((90 - cmdDeg) / 90, -1, 1);
+          elJoyGhost.setAttribute('cx', (54 + gNx * maxR).toFixed(1));
+          elJoyGhost.setAttribute('cy', (54 - 0.32 * maxR).toFixed(1));
+          elJoyGhost.setAttribute('opacity', '0.9');
+        } else {
+          elJoyGhost.setAttribute('opacity', '0');
+        }
+
+        const vrx = Math.round(clamp(512 + joyNx * 511, 0, 1023));
+        const vry = Math.round(clamp(512 + joyNy * 511, 0, 1023));
+        elJoyDeg.textContent = `${Math.round(turretDeg)}°`;
+        elJoyAdc.textContent = `${vrx} / ${vry}`;
+
+        if (joyDragging || (phase === 'free' && manualMode)) {
+          elJoyTag.textContent = 'MANUAL AIM'; elJoyTag.className = 'tag mono';
+        } else if (phase === 'nolead') {
+          elJoyTag.textContent = 'AUTO: CHASING'; elJoyTag.className = 'tag tag-amber mono';
+        } else if (phase === 'lead') {
+          elJoyTag.textContent = 'AUTO: LEADING'; elJoyTag.className = 'tag tag-green mono';
+        } else if (phase === 'free') {
+          elJoyTag.textContent = 'DRAG TO AIM'; elJoyTag.className = 'tag mono';
+        } else {
+          elJoyTag.textContent = 'STANDBY'; elJoyTag.className = 'tag mono';
+        }
+      }
+
+      function setJoyFromPointer(ev) {
+        const rect = elJoyPad.getBoundingClientRect();
+        let dx = ((ev.clientX - rect.left) / rect.width) * 108 - 54;
+        let dy = ((ev.clientY - rect.top) / rect.height) * 108 - 54;
+        const maxR = 36;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+        joyNx = dx / maxR;
+        joyNy = dy / maxR;
+      }
+
+      elJoyPad.addEventListener('pointerdown', (ev) => {
+        if (phase !== 'free') return;
+        unlockAudio();
+        joyDragging = true;
+        manualMode = true;
+        chargeActive = false;
+        elJoyPad.classList.add('dragging');
+        if (elJoyPad.setPointerCapture) elJoyPad.setPointerCapture(ev.pointerId);
+        setJoyFromPointer(ev);
+        updateStoryUI();
+      });
+      elJoyPad.addEventListener('pointermove', (ev) => {
+        if (!joyDragging) return;
+        setJoyFromPointer(ev);
+      });
+      const endJoyDrag = () => {
+        if (!joyDragging) return;
+        joyDragging = false;
+        elJoyPad.classList.remove('dragging');
+      };
+      elJoyPad.addEventListener('pointerup', endJoyDrag);
+      elJoyPad.addEventListener('pointercancel', endJoyDrag);
+      elJoyPad.addEventListener('dblclick', () => {
+        if (phase !== 'free') return;
+        unlockAudio();
+        if (simNow >= manualCdUntil) {
+          manualCdUntil = simNow + FIRE_COOLDOWN_MS;
+          fireLaser(turretDeg);
+        }
+      });
+      document.getElementById('btnJoyFire').addEventListener('click', () => {
+        unlockAudio();
+        if (phase === 'start' || phase === 'intermission' || phase === 'finale') {
+          startFreePlay();
+          return;
+        }
+        if (phase !== 'free') {
+          phase = 'free';
+          showOverlay(null);
+        }
+        manualMode = true;
+        chargeActive = false;
+        if (simNow >= manualCdUntil) {
+          manualCdUntil = simNow + FIRE_COOLDOWN_MS;
+          fireLaser(turretDeg);
+        }
+        updateStoryUI();
+      });
 
       function clearEntities() {
         drones.length = 0;
@@ -1502,6 +1706,7 @@
         }
 
         drawRadar(acc * 0.001, realDt);
+        updateJoystickWidget(realDt);
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
