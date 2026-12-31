@@ -1,0 +1,10 @@
+# Compiled host test binaries
+*.exe
+*.out
+*.o
+*.obj
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
