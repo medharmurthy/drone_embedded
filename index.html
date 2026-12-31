@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HELIOS — Autonomous Laser Air-Defense Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: dark;
@@ -18,9 +21,9 @@
       --accent-dim: #262316;
       --well: #0b0e0a;
       --well-line: #222c1f;
-      --serif: Georgia, "Iowan Old Style", Cambria, "Times New Roman", serif;
-      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --display: "Barlow Condensed", "Bahnschrift", "DIN Condensed", "Arial Narrow", sans-serif;
+      --sans: "IBM Plex Sans", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     * { box-sizing: border-box; }
@@ -74,10 +77,11 @@
       padding-bottom: 14px;
     }
     .brand-name {
-      font-family: var(--serif);
-      font-size: 22px;
+      font-family: var(--display);
+      font-size: 27px;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       line-height: 1;
     }
     .brand-sub {
@@ -207,13 +211,14 @@
     }
     .kicker-muted { color: var(--muted); }
     .phase-title {
-      font-family: var(--serif);
-      font-size: clamp(20px, 2.2vw, 25px);
+      font-family: var(--display);
+      font-size: clamp(23px, 2.5vw, 30px);
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.12;
       color: var(--ink);
       margin: 4px 0 0;
-      letter-spacing: -0.015em;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
     }
     .phase-status {
       font-family: var(--mono);
@@ -283,12 +288,13 @@
     .overlay-sheet.ink-rule .overlay-kicker { color: var(--ink); }
 
     .overlay-title {
-      font-family: var(--serif);
+      font-family: var(--display);
       margin: 10px 0 12px;
-      font-size: clamp(24px, 3vw, 33px);
-      line-height: 1.14;
+      font-size: clamp(30px, 3.6vw, 42px);
+      line-height: 1.06;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
       color: var(--ink);
     }
     .overlay-text {
@@ -331,10 +337,11 @@
       color: var(--muted);
     }
     .ct-val {
-      font-family: var(--serif);
-      font-size: 32px;
+      font-family: var(--display);
+      font-size: 38px;
       font-weight: 700;
-      line-height: 1.1;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
       color: var(--ink);
       margin: 4px 0 2px;
     }
@@ -465,10 +472,11 @@
     }
     .score-name { font-size: 13px; font-weight: 600; color: var(--ink); }
     .score-pct {
-      font-family: var(--serif);
-      font-size: 26px;
+      font-family: var(--display);
+      font-size: 32px;
       font-weight: 700;
       line-height: 1;
+      letter-spacing: 0.02em;
       color: var(--ink);
     }
     .score-pct.accent { color: var(--accent); }
@@ -574,7 +582,14 @@
       padding-top: 2px;
     }
     .tech-link:hover .tl-title { color: var(--accent); }
-    .tl-title { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--ink); }
+    .tl-title {
+      font-family: var(--display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
     .tl-sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
     /* Colophon */
@@ -1528,7 +1543,7 @@
         ctx.beginPath(); ctx.moveTo(CX - RADAR_R_OUT * RS, CY); ctx.lineTo(CX + RADAR_R_OUT * RS, CY); ctx.stroke();
 
         // Clean geometric legend
-        ctx.font = 'bold 11px monospace';
+        ctx.font = '600 11px "IBM Plex Mono", Consolas, monospace';
         ctx.fillStyle = '#ef4444'; ctx.fillRect(18, 18, 8, 8);
         ctx.fillStyle = '#d4d1c2'; ctx.fillText('HOSTILE DRONE', 32, 26);
         if (predictionOn) {
@@ -1573,7 +1588,7 @@
           }
           ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(px - 10, py); ctx.lineTo(px + 10, py); ctx.moveTo(px, py - 10); ctx.lineTo(px, py + 10); ctx.stroke();
-          ctx.font = 'bold 11px monospace'; ctx.fillStyle = '#4ade80';
+          ctx.font = '600 11px "IBM Plex Mono", Consolas, monospace'; ctx.fillStyle = '#4ade80';
           ctx.fillText('AIM HERE', px + 13, py + 4);
         }
 
@@ -1629,7 +1644,7 @@
           if (c.life <= 0) { callouts.splice(i, 1); continue; }
           const [cx, cy] = w2s(c.x, c.y);
           ctx.globalAlpha = clamp(c.life, 0, 1);
-          ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+          ctx.font = '700 13px "IBM Plex Mono", Consolas, monospace'; ctx.textAlign = 'center';
           ctx.fillStyle = c.color; ctx.fillText(c.text, cx, cy);
         }
         ctx.globalAlpha = 1; ctx.textAlign = 'left';
