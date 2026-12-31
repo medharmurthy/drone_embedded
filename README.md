@@ -7,14 +7,16 @@ The Mega simulates incoming targets, turret slew limits, laser charge delay, and
 ## Links
 
 - Live circuit (EWsim): https://ewsim.io/projects/156
-- Browser visualizer: open `index.html` locally (or enable GitHub Pages on `main`)
+- Story demo: open `index.html` (Level-5 alert -> No Prediction vs. Prediction -> Free Play)
+- Technical deep dive: open `technical.html` (live OLED, Servo, Scope, Logic Analyzer, UART, BOM)
 
 ## Repo Layout
 
 ```text
 .
 ├── README.md
-├── index.html                           # Self-contained browser visualizer
+├── index.html                           # Guided story demo (No Prediction vs. Prediction)
+├── technical.html                       # Technical bench, signals, algorithms, and BOM
 ├── firmware/
 │   ├── helios_mega/helios_mega.ino      # Plant simulator, ILI9341 TFT HUD, controls, buzzer
 │   └── helios_uno/helios_uno.ino        # Alpha-Beta tracker, lead solver, OLED, servo, failsafe

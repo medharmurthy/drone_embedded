@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HELIOS — Dual-AVR HIL Air-Defense Testbench</title>
+  <title>HELIOS — Interactive Story Demo</title>
   <style>
     :root {
       color-scheme: dark;
@@ -28,15 +28,12 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-
     body {
       margin: 0;
       font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -54,193 +51,17 @@
     }
     .lucide-sm { width: 13px; height: 13px; }
     .lucide-lg { width: 18px; height: 18px; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    /* Breach perimeter border flash */
-    #breachFlash {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      border: 4px solid transparent;
-      transition: border-color 0.2s ease;
-      z-index: 40;
-    }
-    #breachFlash.active {
-      border-color: var(--red);
-    }
-
-    /* ==================== OPENING ALERT SCREEN ==================== */
-    #alertOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: #070a0e;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
-    }
-    #alertOverlay.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .alert-card {
-      max-width: 680px;
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--red);
-      border-top: 3px solid var(--red);
-      border-radius: 4px;
-      padding: 32px;
-    }
-
-    .alert-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: #fca5a5;
-      background: var(--red-dim);
-      border: 1px solid var(--red);
-      padding: 4px 10px;
-      border-radius: 2px;
-    }
-
-    .alert-title {
-      margin: 18px 0 10px;
-      font-size: clamp(26px, 4vw, 38px);
-      line-height: 1.12;
-      letter-spacing: -0.01em;
-      font-weight: 700;
-      color: #ffffff;
-    }
-    .alert-title span {
-      color: var(--amber);
-    }
-
-    .alert-sub {
-      margin: 0 0 22px;
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: #c3cfde;
-    }
-
-    .alert-specs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 24px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-    }
-    .alert-spec {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 9px 10px;
-    }
-    .alert-spec strong {
-      display: block;
-      color: var(--text);
-      font-size: 12px;
-      margin-bottom: 2px;
-    }
-    .alert-spec span {
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .btn-engage {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--sans);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 12px 20px;
-      border-radius: 4px;
-      border: 1px solid #38bdf8;
-      background: var(--accent);
-      color: #04121c;
-      cursor: pointer;
-    }
-    .btn-engage:hover { background: #38bdf8; }
-    .btn-engage:disabled { opacity: 0.65; cursor: wait; }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: var(--sans);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 11px 18px;
-      border-radius: 4px;
-      border: 1px solid var(--border-hi);
-      background: var(--surface-alt);
-      color: var(--text);
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .btn-secondary:hover { border-color: var(--text); }
-
-    #bootBox {
-      display: none;
-      margin-top: 20px;
-      background: var(--recessed);
-      border: 1px solid var(--border-hi);
-      border-radius: 2px;
-      padding: 12px 14px;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #7dd3fc;
-    }
-    #bootBarWrap {
-      height: 4px;
-      background: #1a2433;
-      border-radius: 2px;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-    #bootBar {
-      height: 100%;
-      width: 0%;
-      background: var(--green);
-      transition: width 0.2s ease;
-    }
-
-    /* ==================== MAIN WORKSPACE SHELL ==================== */
-    .wrap {
-      max-width: 1260px;
-      margin: 0 auto;
-      padding: 16px 18px 64px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 14px 16px;
-    }
-
+    /* ==================== TOP NAVIGATION ==================== */
     .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -250,11 +71,13 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
     }
     .brand-mark {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 4px;
       background: var(--accent-dim);
       border: 1px solid var(--accent);
@@ -262,64 +85,104 @@
       place-items: center;
       font-family: var(--mono);
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
       color: #38bdf8;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 17px;
-      letter-spacing: 0.03em;
-      font-weight: 700;
-    }
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: 0.03em; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
 
-    .nav-actions {
+    .nav-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
-
-    button, .link-btn {
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
-      background: var(--surface-alt);
-      border: 1px solid var(--border-hi);
-      border-radius: 4px;
-      padding: 7px 11px;
-      cursor: pointer;
-      text-decoration: none;
+    .nav-link, button {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.12s ease, border-color 0.12s ease;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border-hi);
+      background: var(--surface-alt);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
     }
-    button:hover, .link-btn:hover { background: #1c2532; border-color: #4f637f; }
-
+    .nav-link:hover, button:hover { background: #1c2532; border-color: #4f637f; }
+    .nav-link.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: #38bdf8;
+    }
     .btn-primary {
       background: var(--accent);
       border-color: #38bdf8;
       color: #04121c;
       font-weight: 700;
     }
-    .btn-primary:hover { background: #38bdf8; border-color: #7dd3fc; }
-
-    .btn-danger {
-      background: var(--red-dim);
-      border-color: #7f2a2a;
-      color: #fca5a5;
+    .btn-primary:hover { background: #38bdf8; }
+    .btn-green {
+      background: var(--green);
+      border-color: #4ade80;
+      color: #03150a;
+      font-weight: 700;
     }
-    .btn-danger:hover { border-color: var(--red); }
-    .btn-danger.active {
-      background: var(--red);
-      border-color: #fca5a5;
+    .btn-green:hover { background: #4ade80; }
+    .btn-lg { padding: 12px 20px; font-size: 13.5px; letter-spacing: 0.02em; }
+
+    /* ==================== MAIN LAYOUT ==================== */
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px;
+    }
+
+    /* Phase Banner */
+    .phase-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 2px;
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+    }
+    .phase-banner.lead { border-left-color: var(--green); }
+    .phase-banner.free { border-left-color: var(--accent); }
+    .phase-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #facc15;
+    }
+    .phase-banner.lead .phase-kicker { color: #4ade80; }
+    .phase-banner.free .phase-kicker { color: #38bdf8; }
+    .phase-title {
+      font-size: 15px;
+      font-weight: 700;
       color: #fff;
+      margin-top: 2px;
     }
 
     .tag {
@@ -329,135 +192,24 @@
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 2px;
       border: 1px solid var(--border-hi);
-      background: var(--recessed);
-      color: var(--muted);
-      white-space: nowrap;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .tag-info { color: #38bdf8; border-color: #0369a1; background: var(--accent-dim); }
-    .tag-ok { color: #4ade80; border-color: #15803d; background: var(--green-dim); }
-    .tag-warn { color: #facc15; border-color: #a16207; background: var(--amber-dim); }
-    .tag-err { color: #fca5a5; border-color: #b91c1c; background: var(--red-dim); }
-
-    /* ==================== 4-ACT STORY BAR ==================== */
-    .storybar {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .act-btn {
-      text-align: left;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-      padding: 10px 12px;
-      border-radius: 4px;
-      background: var(--recessed);
-      border: 1px solid var(--border);
-    }
-    .act-btn:hover { background: var(--surface-alt); border-color: var(--border-hi); }
-    .act-head {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-    .act-t {
-      font-size: 13px;
-      font-weight: 700;
+      background: var(--surface-alt);
       color: var(--text);
+      white-space: nowrap;
     }
-    .act-d {
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 400;
-    }
-    .act-btn.active {
-      background: var(--accent-dim);
-      border-color: var(--accent);
-    }
-    .act-btn.active .act-head { color: #38bdf8; }
-    .act-btn.act-warn.active {
-      background: var(--amber-dim);
-      border-color: var(--amber);
-    }
-    .act-btn.act-warn.active .act-head { color: #facc15; }
-    .act-btn.act-err.active {
-      background: var(--red-dim);
-      border-color: var(--red);
-    }
-    .act-btn.act-err.active .act-head { color: #fca5a5; }
+    .tag-amber { color: #facc15; border-color: #a16207; background: var(--amber-dim); }
+    .tag-green { color: #4ade80; border-color: #15803d; background: var(--green-dim); }
+    .tag-red { color: #fca5a5; border-color: #b91c1c; background: var(--red-dim); }
 
-    .narrator {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 2px;
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      font-size: 13px;
-      line-height: 1.45;
-    }
-    .narrator strong { color: #fff; }
-    .narrator code {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #7dd3fc;
-      background: #132030;
-      padding: 1px 4px;
-      border-radius: 2px;
-    }
-    .narrator.warn { border-left-color: var(--amber); }
-    .narrator.err { border-left-color: var(--red); }
-    .narrator.ok { border-left-color: var(--green); }
-
-    /* ==================== MISSION CONSOLE GRID ==================== */
-    .console-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-      gap: 14px;
-      align-items: start;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .section-title-sm {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin: 0;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: #cbd5e1;
-    }
-    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-
-    /* Radar Viewport */
-    .radar-frame {
-      border-radius: 2px;
-      overflow: hidden;
+    /* Radar Container + Clean Story Overlays */
+    .radar-stage {
+      position: relative;
       border: 1px solid var(--border-hi);
+      border-radius: 2px;
       background: #06090d;
+      overflow: hidden;
     }
     #radarCanvas {
       display: block;
@@ -467,11 +219,107 @@
       user-select: none;
     }
 
-    .shield-strip {
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(7, 10, 14, 0.94);
+      z-index: 10;
+    }
+    .stage-overlay.hidden { display: none; }
+
+    .overlay-box {
+      max-width: 520px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      border-top: 3px solid var(--red);
+      border-radius: 4px;
+      padding: 26px;
+      text-align: center;
+    }
+    .overlay-box.amber { border-top-color: var(--amber); }
+    .overlay-box.green { border-top-color: var(--green); }
+
+    .overlay-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 2px;
+      border: 1px solid var(--red);
+      background: var(--red-dim);
+      color: #fca5a5;
+    }
+    .overlay-box.amber .overlay-badge { border-color: var(--amber); background: var(--amber-dim); color: #facc15; }
+    .overlay-box.green .overlay-badge { border-color: var(--green); background: var(--green-dim); color: #4ade80; }
+
+    .overlay-title {
+      margin: 14px 0 8px;
+      font-size: clamp(22px, 3vw, 28px);
+      line-height: 1.15;
+      font-weight: 700;
+      color: #fff;
+    }
+    .overlay-text {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #c3cfde;
+    }
+    .overlay-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .compare-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 10px;
+      margin: 14px 0 6px;
+      text-align: left;
+    }
+    .compare-tile {
+      background: var(--recessed);
+      border: 1px solid var(--border-hi);
+      border-top: 2px solid var(--amber);
+      border-radius: 2px;
+      padding: 12px;
+    }
+    .compare-tile.good { border-top-color: var(--green); }
+    .compare-tile .ct-lbl {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .compare-tile .ct-val {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: #facc15;
+      margin: 2px 0;
+    }
+    .compare-tile.good .ct-val { color: #4ade80; }
+    .compare-tile .ct-sub { font-size: 12px; color: #cbd5e1; }
+
+    /* Compact Under-Radar Meters */
+    .meters-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
     }
     .meter-box {
       background: var(--recessed);
@@ -479,2134 +327,1184 @@
       border-radius: 2px;
       padding: 8px 10px;
     }
-    .meter-label {
+    .meter-head {
       display: flex;
       justify-content: space-between;
-      color: var(--muted);
-      margin-bottom: 6px;
       font-family: var(--mono);
       font-size: 10.5px;
-      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-    .hp-blocks {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-    }
-    .hp-seg {
-      height: 10px;
-      border-radius: 2px;
-      background: var(--green);
-    }
+    .hp-blocks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .hp-seg { height: 10px; border-radius: 2px; background: var(--green); }
     .hp-seg.warn { background: var(--amber); }
     .hp-seg.crit { background: var(--red); }
     .hp-seg.off { background: #141c27; border: 1px solid var(--border); }
-
     .chg-track {
       height: 10px;
-      border-radius: 2px;
       background: #141c27;
       border: 1px solid var(--border);
+      border-radius: 2px;
       overflow: hidden;
     }
-    .chg-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
+    .chg-fill { height: 100%; width: 0%; background: var(--accent); }
+
+    /* ==================== RIGHT STORY SIDEBAR ==================== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .step-item {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      gap: 10px;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 2px;
+      border: 1px solid var(--border-hi);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .step-meta { display: flex; flex-direction: column; gap: 1px; }
+    .step-meta strong { font-size: 13px; color: var(--text); }
+    .step-meta span { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+
+    .step-item.active-amber { background: var(--amber-dim); border-color: var(--amber); }
+    .step-item.active-amber .step-num { border-color: var(--amber); color: #facc15; }
+    .step-item.active-green { background: var(--green-dim); border-color: var(--green); }
+    .step-item.active-green .step-num { border-color: var(--green); color: #4ade80; }
+    .step-item.active-blue { background: var(--accent-dim); border-color: var(--accent); }
+    .step-item.active-blue .step-num { border-color: var(--accent); color: #38bdf8; }
+    .step-item.done .step-num { background: var(--green-dim); border-color: var(--green); color: #4ade80; }
+
+    .sb-head {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .controls-strip {
+    .score-box {
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 10px 12px;
+    }
+    .score-box + .score-box { margin-top: 8px; }
+    .score-top {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .score-pct { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+    .score-detail { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .bar-bg {
+      height: 8px;
+      background: #141c27;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.25s ease; }
+
+    .story-copy {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #c3cfde;
+      margin: 0;
+    }
+    .story-copy strong { color: #fff; }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .free-controls {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
-    .slider-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 5px 9px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .slider-pill input { width: 88px; accent-color: var(--accent); cursor: pointer; }
-    .speed-btn { padding: 5px 8px; background: var(--recessed); color: var(--muted); }
-    .speed-btn.active { background: var(--accent); border-color: #38bdf8; color: #04121c; font-weight: 700; }
-
-    /* Right Stack */
-    .right-stack {
+    .free-controls.show { display: flex; }
+    .free-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .slider-line {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    /* Dual-MCU Hardware Link */
-    .mcu-bridge {
-      display: grid;
-      grid-template-columns: 1fr 122px 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-    .mcu-node {
-      background: var(--recessed);
-      border: 1px solid var(--border-hi);
-      border-radius: 2px;
-      padding: 10px;
-    }
-    .mcu-node.mega { border-left: 3px solid var(--accent); }
-    .mcu-node.uno { border-left: 3px solid var(--green); }
-    .mcu-node.uno.dead { border-left: 3px solid var(--red); border-color: var(--red); background: var(--red-dim); }
-    .mcu-name { font-size: 12.5px; font-weight: 700; color: #fff; }
-    .mcu-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .mcu-spec { font-family: var(--mono); font-size: 10.5px; color: #7dd3fc; margin-top: 5px; }
-
-    .wire-mid {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 10px;
-    }
-    .wire-track {
-      position: relative;
-      width: 100%;
-      height: 3px;
-      background: #1f2b3a;
-      overflow: hidden;
-    }
-    .wire-track.cut {
-      height: 0;
-      border-top: 2px dashed var(--red);
-      background: transparent;
-      overflow: visible;
-    }
-    .pkt-dot {
-      position: absolute;
-      top: 0;
-      width: 18px;
-      height: 3px;
-      opacity: 0;
-    }
-    .pkt-dot.tx { background: #38bdf8; left: 0; }
-    .pkt-dot.rx { background: #4ade80; right: 0; }
-    .pkt-dot.tx.go { animation: flyR 0.42s linear; }
-    .pkt-dot.rx.go { animation: flyL 0.42s linear; }
-    @keyframes flyR { 0% { left: -18px; opacity: 1; } 100% { left: 100%; opacity: 0.2; } }
-    @keyframes flyL { 0% { right: -18px; opacity: 1; } 100% { right: 100%; opacity: 0.2; } }
-
-    .pkt-mini {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 10px;
-      font-family: var(--mono);
-      font-size: 11px;
-    }
-    .pkt-row {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 5px 8px;
-      white-space: nowrap;
-      overflow-x: auto;
-    }
-
-    /* Uno OLED & Actuators */
-    .bench-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-      gap: 12px;
-    }
-    .oled {
-      background: #03070d;
-      border: 2px solid var(--border-hi);
-      border-radius: 2px;
-      padding: 10px 11px;
-      font-family: var(--mono);
-      font-size: 11.8px;
-      line-height: 1.5;
-      color: #7dd3fc;
-      white-space: pre;
-      overflow-x: auto;
-    }
-    .oled.failsafe {
-      color: #fca5a5;
-      border-color: var(--red);
-    }
-
-    .act-panel {
-      display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-    .led-trio {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      width: 100%;
-      font-size: 10.5px;
-      font-family: var(--mono);
-      text-align: center;
-    }
-    .led-cell {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 6px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    /* Physical round LED indicator diodes */
-    .bulb {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 1px solid #3c485a;
-    }
-
-    /* Signal Lab */
-    #labCanvas {
-      display: block;
-      width: 100%;
-      height: 132px;
-      background: #06090d;
-      border: 1px solid var(--border-hi);
-      border-radius: 2px;
-    }
-
-    /* A/B Accuracy Duel */
-    .duel-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 10px;
-    }
-    .duel-card {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 9px 11px;
-    }
-    .duel-bar {
-      height: 8px;
-      border-radius: 2px;
-      background: #141c27;
-      border: 1px solid var(--border);
-      overflow: hidden;
-      margin-top: 6px;
-    }
-    .duel-fill { height: 100%; width: 0%; transition: width 0.2s ease; }
-
-    /* Log */
-    .log-box {
       background: var(--recessed);
       border: 1px solid var(--border);
       border-radius: 2px;
       padding: 7px 10px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      max-height: 114px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .log-ok { color: #4ade80; }
-    .log-warn { color: #facc15; }
-    .log-err { color: #f87171; }
-    .log-t { color: #64748b; margin-right: 7px; }
-
-    /* ==================== BELOW-THE-FOLD: ENGINEERING STORY ==================== */
-    .story-section {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .section-title {
-      font-size: 20px;
-      font-weight: 700;
-      margin: 0 0 6px;
-      color: #fff;
-    }
-    .section-sub {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .kpi {
-      background: var(--recessed);
-      border: 1px solid var(--border-hi);
-      border-top: 2px solid var(--accent);
-      border-radius: 2px;
-      padding: 13px;
-      text-align: left;
-    }
-    .kpi.green { border-top-color: var(--green); }
-    .kpi.amber { border-top-color: var(--amber); }
-    .kpi .val {
-      font-family: var(--mono);
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .kpi.green .val { color: #4ade80; }
-    .kpi.amber .val { color: #facc15; }
-    .kpi .lbl {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 4px;
-      line-height: 1.35;
-    }
-
-    .story-cols {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .story-card h3 {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin: 0 0 8px;
-      font-size: 14px;
-      color: #fff;
-    }
-    .story-card p {
-      margin: 0;
-      font-size: 13px;
-      color: #b7c5d8;
-      line-height: 1.55;
-    }
-    .story-card code, .ch-card code, .step-card code {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: #7dd3fc;
-      background: #132030;
-      padding: 1px 4px;
-      border-radius: 2px;
-    }
-
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .step-card {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 12px;
-    }
-    .step-num {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #38bdf8;
-      margin-bottom: 5px;
-      letter-spacing: 0.06em;
-    }
-    .step-card h4 { margin: 0 0 6px; font-size: 13px; color: #fff; }
-    .step-card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.48; }
-
-    .challenge-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .ch-card {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--amber);
-      border-radius: 2px;
-      padding: 12px 14px;
-    }
-    .ch-card h4 { margin: 0 0 5px; font-size: 13px; color: #fff; }
-    .ch-card p { margin: 0; font-size: 12.5px; color: #b7c5d8; line-height: 1.5; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-    th, td {
-      text-align: left;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    th {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      background: var(--recessed);
-    }
-    td { color: #cbd5e1; }
-    td code {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: #7dd3fc;
-      background: #132030;
-      padding: 1px 5px;
-      border-radius: 2px;
-    }
-
-    footer {
-      text-align: center;
       font-size: 12px;
       color: var(--muted);
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-family: var(--mono);
     }
+    .slider-line input { flex: 1; accent-color: var(--accent); cursor: pointer; }
 
-    @media (max-width: 1024px) {
-      .console-grid { grid-template-columns: 1fr; }
-      .storybar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .kpi-grid, .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .story-cols { grid-template-columns: 1fr; }
-      .alert-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tech-promo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      background: var(--recessed);
+      border: 1px solid var(--border-hi);
+      border-left: 3px solid var(--accent);
+      border-radius: 2px;
+      padding: 12px;
+      color: var(--text);
     }
-    @media (max-width: 640px) {
-      .bench-grid, .duel-grid, .challenge-grid, .mcu-bridge { grid-template-columns: 1fr; }
-      .alert-card { padding: 22px 18px; }
-      .wire-mid { flex-direction: row; justify-content: center; }
+    .tech-promo:hover { background: var(--surface-alt); border-color: var(--accent); }
+    .tech-promo strong { display: block; font-size: 13px; color: #fff; }
+    .tech-promo span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    @media (max-width: 960px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .compare-row, .meters-row { grid-template-columns: 1fr; }
+      .overlay-box { padding: 18px; }
     }
   </style>
 </head>
 <body>
-  <!-- Inline Lucide Icon Sprite (uniform stroke-width="1.75", offline-ready) -->
+  <!-- Inline Lucide Icon Sprite (uniform stroke-width: 1.75) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
-    <symbol id="i-shield-alert" viewBox="0 0 24 24">
-      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
-      <path d="M12 8v4"/><path d="M12 16h.01"/>
-    </symbol>
-    <symbol id="i-shield-off" viewBox="0 0 24 24">
-      <path d="m2 2 20 20"/>
-      <path d="M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71"/>
-      <path d="M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264"/>
-    </symbol>
-    <symbol id="i-crosshair" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="10"/>
-      <line x1="22" x2="18" y1="12" y2="12"/>
-      <line x1="6" x2="2" y1="12" y2="12"/>
-      <line x1="12" x2="12" y1="6" y2="2"/>
-      <line x1="12" x2="12" y1="22" y2="18"/>
-    </symbol>
-    <symbol id="i-alert-triangle" viewBox="0 0 24 24">
-      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
-      <path d="M12 9v4"/><path d="M12 17h.01"/>
-    </symbol>
-    <symbol id="i-activity" viewBox="0 0 24 24">
-      <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>
-    </symbol>
-    <symbol id="i-arrow-down" viewBox="0 0 24 24">
-      <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
-    </symbol>
-    <symbol id="i-external-link" viewBox="0 0 24 24">
-      <path d="M15 3h6v6"/><path d="M10 14 21 3"/>
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-    </symbol>
-    <symbol id="i-rotate-ccw" viewBox="0 0 24 24">
-      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-      <path d="M3 3v5h5"/>
-    </symbol>
-    <symbol id="i-radar" viewBox="0 0 24 24">
-      <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/>
-      <path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/>
-      <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/>
-      <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/>
-      <path d="m13.41 10.59 5.66-5.66"/>
-    </symbol>
-    <symbol id="i-cpu" viewBox="0 0 24 24">
-      <rect width="16" height="16" x="4" y="4" rx="2"/>
-      <rect width="6" height="6" x="9" y="9" rx="1"/>
-      <path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/>
-      <path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>
-    </symbol>
-    <symbol id="i-sliders" viewBox="0 0 24 24">
-      <line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/>
-      <line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/>
-      <line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/>
-      <line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/>
-      <line x1="16" x2="16" y1="18" y2="22"/>
-    </symbol>
-    <symbol id="i-zap" viewBox="0 0 24 24">
-      <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>
-    </symbol>
-    <symbol id="i-unplug" viewBox="0 0 24 24">
-      <path d="m19 5 3-3"/><path d="m2 22 3-3"/>
-      <path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/>
-      <path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/>
-      <path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/>
-    </symbol>
-    <symbol id="i-volume-2" viewBox="0 0 24 24">
-      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>
-      <path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>
-    </symbol>
-    <symbol id="i-volume-x" viewBox="0 0 24 24">
-      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>
-      <line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>
-    </symbol>
-    <symbol id="i-pause" viewBox="0 0 24 24">
-      <rect x="14" y="4" width="4" height="16" rx="1"/>
-      <rect x="6" y="4" width="4" height="16" rx="1"/>
-    </symbol>
-    <symbol id="i-play" viewBox="0 0 24 24">
-      <polygon points="6 3 20 12 6 21 6 3"/>
-    </symbol>
-    <symbol id="i-terminal" viewBox="0 0 24 24">
-      <polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>
-    </symbol>
-    <symbol id="i-check-circle" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
-    </symbol>
-    <symbol id="i-arrow-right" viewBox="0 0 24 24">
-      <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-    </symbol>
-    <symbol id="i-arrow-left" viewBox="0 0 24 24">
-      <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
-    </symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24">
-      <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>
-      <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>
-      <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
-    </symbol>
-    <symbol id="i-gauge" viewBox="0 0 24 24">
-      <path d="m12 14 4-4"/>
-      <path d="M3.34 19a10 10 0 1 1 17.32 0"/>
-    </symbol>
+    <symbol id="i-shield-alert" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></symbol>
+    <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></symbol>
+    <symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
   </svg>
 
-  <div id="breachFlash"></div>
-
-  <!-- ==================== OPENING ALERT SCREEN ==================== -->
-  <div id="alertOverlay">
-    <div class="alert-card">
-      <div class="alert-kicker">
-        <svg class="lucide lucide-sm"><use href="#i-shield-alert"/></svg>
-        <span>Level-5 National Security Alert — Airspace Breach</span>
-      </div>
-      <h2 class="alert-title">Hostile Drone Swarm <span>Approaching Sector 09</span></h2>
-      <p class="alert-sub">
-        Unidentified high-speed targets are crossing critical defense airspace.
-        Ordinary &ldquo;aim-where-it-is&rdquo; turrets miss because of mechanical rotation delay and laser charge time.
-        Deploy <strong>Project HELIOS</strong> — an 8-bit <strong>Dual-Arduino Hardware-in-the-Loop</strong> fire-control computer built to track, predict, and neutralize incoming threats in real time.
-      </p>
-      <div class="alert-specs">
-        <div class="alert-spec"><strong>MEGA 2560</strong><span>Plant &amp; Radar</span></div>
-        <div class="alert-spec"><strong>UNO (2 KB)</strong><span>Fire-Control Brain</span></div>
-        <div class="alert-spec"><strong>38400 BAUD</strong><span>CRC-8 UART Link</span></div>
-        <div class="alert-spec"><strong>14 / 14 PASS</strong><span>C++ Host Tests</span></div>
-      </div>
-      <div class="cta-row">
-        <button id="btnEngage" class="btn-engage">
-          <svg class="lucide"><use href="#i-crosshair"/></svg>
-          <span>Engage HELIOS Defense System</span>
-        </button>
-        <a href="#engineering-story" id="btnJumpStory" class="btn-secondary">
-          <span>Read Engineering Story &amp; Proof</span>
-          <svg class="lucide lucide-sm"><use href="#i-arrow-down"/></svg>
-        </a>
-      </div>
-      <div id="bootBox">
-        <div id="bootText">&gt; INITIALIZING ATmega2560 / ATmega328P LINK...</div>
-        <div id="bootBarWrap"><div id="bootBar"></div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MAIN WORKSPACE ==================== -->
-  <div class="wrap">
-    <!-- Top Header -->
-    <header class="card topbar">
-      <div class="brand">
+  <!-- Clean Top Navigation -->
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
         <div class="brand-mark">H8</div>
         <div>
-          <h1>PROJECT HELIOS</h1>
-          <p>Dual-AVR Hardware-in-the-Loop Autonomous Laser Air-Defense System</p>
+          <div class="brand-name">HELIOS</div>
+          <div class="brand-sub">Autonomous Laser Air-Defense Demo</div>
         </div>
-      </div>
-      <div class="nav-actions">
-        <span id="statusBadge" class="tag tag-ok">AUTO-STORY LIVE</span>
-        <a class="link-btn btn-primary" href="https://ewsim.io/projects/156" target="_blank" rel="noopener">
-          <span>Open EWsim Circuit</span>
+      </a>
+      <div class="nav-group">
+        <a class="nav-link active" href="index.html">
+          <svg class="lucide lucide-sm"><use href="#i-play"/></svg>
+          <span>Live Story Demo</span>
+        </a>
+        <a class="nav-link" href="technical.html">
+          <svg class="lucide lucide-sm"><use href="#i-cpu"/></svg>
+          <span>Technical Deep Dive</span>
+        </a>
+        <a class="nav-link" href="https://ewsim.io/projects/156" target="_blank" rel="noopener">
+          <span>EWsim Circuit</span>
           <svg class="lucide lucide-sm"><use href="#i-external-link"/></svg>
         </a>
-        <a class="link-btn" href="#engineering-story">
-          <span>Engineering Story</span>
-          <svg class="lucide lucide-sm"><use href="#i-arrow-down"/></svg>
-        </a>
-        <button id="btnReplayAlert">
-          <svg class="lucide lucide-sm"><use href="#i-rotate-ccw"/></svg>
-          <span>Replay Alert</span>
+        <button id="btnSound">
+          <svg class="lucide lucide-sm" id="sndIcon"><use href="#i-volume-2"/></svg>
+          <span id="sndLbl">Sound: ON</span>
         </button>
       </div>
-    </header>
+    </div>
+  </nav>
 
-    <!-- 4-Act Storybar -->
+  <!-- Main Uncluttered Hero Workspace -->
+  <main class="wrap">
+    <!-- LEFT: Big Tactical Radar Stage -->
     <section class="card">
-      <div class="storybar">
-        <button class="act-btn active" data-act="1" id="actBtn1">
-          <span class="act-head"><svg class="lucide lucide-sm"><use href="#i-crosshair"/></svg> ACT I / WAVE 1</span>
-          <span class="act-t">Smart Lead Interception</span>
-          <span class="act-d">Uno predicts ahead and hits</span>
-        </button>
-        <button class="act-btn act-warn" data-act="2" id="actBtn2">
-          <span class="act-head"><svg class="lucide lucide-sm"><use href="#i-alert-triangle"/></svg> ACT II / WAVE 2</span>
-          <span class="act-t">Why Naive Aiming Fails</span>
-          <span class="act-d">No prediction: lags and misses</span>
-        </button>
-        <button class="act-btn" data-act="3" id="actBtn3">
-          <span class="act-head"><svg class="lucide lucide-sm"><use href="#i-activity"/></svg> ACT III / WAVE 3+</span>
-          <span class="act-t">Noise &amp; Curving Drones</span>
-          <span class="act-d">Alpha-Beta filters &plusmn;2u jitter</span>
-        </button>
-        <button class="act-btn act-err" data-act="4" id="actBtn4">
-          <span class="act-head"><svg class="lucide lucide-sm"><use href="#i-shield-off"/></svg> ACT IV / FAILSAFE</span>
-          <span class="act-t">Combat Damage (Cut Link)</span>
-          <span class="act-d">Safe-parks 90&deg;, disarms laser</span>
-        </button>
+      <div id="phaseBanner" class="phase-banner">
+        <div>
+          <div id="phaseKicker" class="phase-kicker">LEVEL-5 AIRSPACE ALERT</div>
+          <div id="phaseTitle" class="phase-title">3 hostile crossing drones detected</div>
+        </div>
+        <span id="droneCounter" class="tag tag-red mono">READY</span>
       </div>
-      <div id="narratorBox" class="narrator">
-        <div id="narratorText"><strong>Act I — Smart Lead Interception:</strong> Click any Act above or let the story play. The 8-bit Uno estimates drone velocity, solves where it will be 0.48 s ahead, and aims at the green <code>[+]</code> crosshair.</div>
-        <span id="narratorTag" class="tag mono">WAVE 01</span>
+
+      <div class="radar-stage">
+        <canvas id="radarCanvas" width="760" height="470"></canvas>
+
+        <!-- Overlay 0: Dramatic Opening Alert -->
+        <div id="ovStart" class="stage-overlay">
+          <div class="overlay-box">
+            <div class="overlay-badge">
+              <svg class="lucide lucide-sm"><use href="#i-shield-alert"/></svg>
+              <span>Level-5 National Security Threat</span>
+            </div>
+            <h1 class="overlay-title">Hostile drones approaching Sector 09</h1>
+            <p class="overlay-text">
+              Three fast drones are about to cross our base.
+              First, watch a standard turret fire with <strong>no prediction</strong>.
+              Then turn on <strong>HELIOS prediction</strong> and watch it face the exact same attack.
+            </p>
+            <div class="overlay-actions">
+              <button id="btnStartStory" class="btn-primary btn-lg">
+                <svg class="lucide"><use href="#i-crosshair"/></svg>
+                <span>Start Demo: Without Prediction</span>
+              </button>
+              <a href="technical.html" class="nav-link btn-lg">
+                <span>Technical Page</span>
+                <svg class="lucide lucide-sm"><use href="#i-arrow-right"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlay 1: After Part 1 (No Prediction) Finishes -->
+        <div id="ovIntermission" class="stage-overlay hidden">
+          <div class="overlay-box amber">
+            <div class="overlay-badge">
+              <svg class="lucide lucide-sm"><use href="#i-alert-triangle"/></svg>
+              <span>Part 1 Complete — No Prediction</span>
+            </div>
+            <h2 class="overlay-title">This is what happens with no prediction</h2>
+            <p class="overlay-text">
+              The turret aimed straight at where each drone <strong>was</strong>.
+              During the 0.45 s laser charge, the fast drones moved out of the beam — so every shot lagged behind and missed.
+            </p>
+            <div class="compare-row">
+              <div class="compare-tile">
+                <div class="ct-lbl">Drones Stopped</div>
+                <div id="imStopped" class="ct-val">0 / 3</div>
+                <div class="ct-sub">Without prediction</div>
+              </div>
+              <div class="compare-tile">
+                <div class="ct-lbl">Shots Hit</div>
+                <div id="imShots" class="ct-val">0%</div>
+                <div id="imShotsSub" class="ct-sub">0 of 20 shots</div>
+              </div>
+            </div>
+            <div class="overlay-actions">
+              <button id="btnStartPart2" class="btn-green btn-lg">
+                <span>Now Watch With HELIOS Prediction</span>
+                <svg class="lucide"><use href="#i-arrow-right"/></svg>
+              </button>
+              <button id="btnReplayPart1">
+                <svg class="lucide lucide-sm"><use href="#i-rotate-ccw"/></svg>
+                <span>Replay Part 1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlay 2: Finale Side-by-Side Proof -->
+        <div id="ovFinale" class="stage-overlay hidden">
+          <div class="overlay-box green">
+            <div class="overlay-badge">
+              <svg class="lucide lucide-sm"><use href="#i-check-circle"/></svg>
+              <span>Side-by-Side Comparison Complete</span>
+            </div>
+            <h2 class="overlay-title">Exact same 3 drones. Completely different result.</h2>
+            <p class="overlay-text">
+              By estimating speed and aiming where the drone <strong>will be</strong> when the laser fires, HELIOS intercepts every target on the first shot.
+            </p>
+            <div class="compare-row">
+              <div class="compare-tile">
+                <div class="ct-lbl">No Prediction</div>
+                <div id="finNoPct" class="ct-val">0%</div>
+                <div id="finNoSub" class="ct-sub">0 / 3 drones stopped</div>
+              </div>
+              <div class="compare-tile good">
+                <div class="ct-lbl">HELIOS Prediction</div>
+                <div id="finLdPct" class="ct-val">100%</div>
+                <div id="finLdSub" class="ct-sub">3 / 3 drones stopped</div>
+              </div>
+            </div>
+            <div class="overlay-actions">
+              <button id="btnEnterFree" class="btn-primary btn-lg">
+                <svg class="lucide"><use href="#i-sliders"/></svg>
+                <span>Try Free Play</span>
+              </button>
+              <a href="technical.html" class="nav-link btn-lg">
+                <span>Technical Deep Dive</span>
+                <svg class="lucide lucide-sm"><use href="#i-arrow-right"/></svg>
+              </a>
+              <button id="btnReplayAll">
+                <svg class="lucide lucide-sm"><use href="#i-rotate-ccw"/></svg>
+                <span>Replay</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meters-row">
+        <div class="meter-box">
+          <div class="meter-head"><span>BASE SHIELD</span><span id="hpLbl" style="color:#4ade80;">5 / 5</span></div>
+          <div class="hp-blocks" id="hpBlocks">
+            <div class="hp-seg"></div><div class="hp-seg"></div><div class="hp-seg"></div><div class="hp-seg"></div><div class="hp-seg"></div>
+          </div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-head"><span>LASER CHARGE (0.45 s)</span><span id="chgLbl" style="color:#38bdf8;">READY</span></div>
+          <div class="chg-track"><div id="chgFill" class="chg-fill"></div></div>
+        </div>
       </div>
     </section>
 
-    <!-- Main Mission Console -->
-    <main class="console-grid">
-      <!-- LEFT: Tactical Radar & Controls -->
+    <!-- RIGHT: Clear Plain-English Story Sidebar -->
+    <aside class="sidebar">
+      <!-- 3-Step Story Tracker -->
       <section class="card">
-        <div class="section-head">
-          <h2 class="section-title-sm">
-            <svg class="lucide"><use href="#i-radar"/></svg>
-            <span>Sector 09 Tactical Radar (Mega 2560 / ILI9341)</span>
-          </h2>
-          <span id="radarStatusChip" class="tag tag-info mono">AUTO-LEAD</span>
+        <div class="sb-head"><span>Story Progress</span><span id="phaseTag" class="mono">STEP 0 / 3</span></div>
+        <div class="step-list">
+          <button class="step-item" id="stepBtn1">
+            <span class="step-num">1</span>
+            <span class="step-meta"><strong>Without Prediction</strong><span>Standard turret lags behind</span></span>
+          </button>
+          <button class="step-item" id="stepBtn2">
+            <span class="step-num">2</span>
+            <span class="step-meta"><strong>With HELIOS Prediction</strong><span>Same 3 drones, aims ahead</span></span>
+          </button>
+          <button class="step-item" id="stepBtn3">
+            <span class="step-num">3</span>
+            <span class="step-meta"><strong>Free Play</strong><span>Click to spawn, toggle, test</span></span>
+          </button>
         </div>
+      </section>
 
-        <div class="radar-frame">
-          <canvas id="radarCanvas" width="760" height="470"></canvas>
-        </div>
+      <!-- Big Clean Comparison Scoreboard -->
+      <section class="card">
+        <div class="sb-head"><span>Accuracy Comparison</span><span class="mono">SAME 3 DRONES</span></div>
 
-        <div class="shield-strip">
-          <div class="meter-box">
-            <div class="meter-label"><span>BASE SHIELD INTEGRITY</span><span id="hpLabel" style="color:#4ade80;">5 / 5</span></div>
-            <div class="hp-blocks" id="hpBlocks">
-              <div class="hp-seg"></div><div class="hp-seg"></div><div class="hp-seg"></div><div class="hp-seg"></div><div class="hp-seg"></div>
-            </div>
+        <div class="score-box">
+          <div class="score-top">
+            <strong style="color:#facc15;">No Prediction</strong>
+            <span id="sbNoPct" class="score-pct" style="color:#facc15;">--</span>
           </div>
-          <div class="meter-box">
-            <div class="meter-label"><span>LASER CAPACITOR (450 MS)</span><span id="chgLabel" style="color:#38bdf8;">READY</span></div>
-            <div class="chg-track"><div id="chgFill" class="chg-fill"></div></div>
-          </div>
+          <div id="sbNoDetail" class="score-detail">Stopped: 0 / 3 | Shots: 0 / 0</div>
+          <div class="bar-bg"><div id="sbNoBar" class="bar-fill" style="background:var(--amber);"></div></div>
         </div>
 
-        <div class="controls-strip">
-          <button id="btnMode">
-            <svg class="lucide lucide-sm"><use href="#i-sliders"/></svg>
-            <span>Mode (D24): <span id="modeLbl">AUTO-LEAD</span></span>
+        <div class="score-box">
+          <div class="score-top">
+            <strong style="color:#4ade80;">HELIOS Prediction</strong>
+            <span id="sbLdPct" class="score-pct" style="color:#4ade80;">--</span>
+          </div>
+          <div id="sbLdDetail" class="score-detail">Stopped: 0 / 3 | Shots: 0 / 0</div>
+          <div class="bar-bg"><div id="sbLdBar" class="bar-fill" style="background:var(--green);"></div></div>
+        </div>
+      </section>
+
+      <!-- Live Plain-English Story Card -->
+      <section class="card">
+        <div class="sb-head"><span>What You Are Seeing</span></div>
+        <p id="storyCopy" class="story-copy">
+          Click <strong>Start Demo: Without Prediction</strong> to watch three fast drones cross our airspace while the turret fires without any lead calculation.
+        </p>
+        <div class="action-stack" id="storyQuickActions">
+          <button id="btnSkipPart2" style="display:none; justify-content:center;">
+            <span>Skip to Part 2 (Prediction)</span>
+            <svg class="lucide lucide-sm"><use href="#i-arrow-right"/></svg>
           </button>
-          <button id="btnSwarm">
-            <svg class="lucide lucide-sm"><use href="#i-zap"/></svg>
-            <span>Swarm 4 (D26)</span>
+          <button id="btnRestartTop" style="display:none; justify-content:center;">
+            <svg class="lucide lucide-sm"><use href="#i-rotate-ccw"/></svg>
+            <span>Restart Full Story</span>
           </button>
-          <button id="btnCutLink" class="btn-danger">
-            <svg class="lucide lucide-sm"><use href="#i-unplug"/></svg>
-            <span id="cutLbl">Cut UART Link</span>
-          </button>
-          <label class="slider-pill">
+        </div>
+
+        <!-- Shown only in Free Play -->
+        <div id="freeControls" class="free-controls">
+          <div class="free-btn-row">
+            <button id="btnTogglePred" class="btn-green" style="justify-content:center;">Prediction: ON</button>
+            <button id="btnSwarm" style="justify-content:center;">
+              <svg class="lucide lucide-sm"><use href="#i-zap"/></svg>
+              <span>Swarm 4</span>
+            </button>
+          </div>
+          <div class="free-btn-row">
+            <button id="btnManual" style="justify-content:center;">Manual Aim: OFF</button>
+            <button id="btnFreeReset" style="justify-content:center;">
+              <svg class="lucide lucide-sm"><use href="#i-rotate-ccw"/></svg>
+              <span>Replay Story</span>
+            </button>
+          </div>
+          <label class="slider-line">
             <span>Turret Speed</span>
-            <input id="potSlider" type="range" min="30" max="180" value="90" />
-            <span id="potReadout" class="mono" style="color:#fff; min-width:48px; text-align:right;">90 &deg;/s</span>
+            <input id="speedSlider" type="range" min="30" max="180" value="65" />
+            <span id="speedReadout" class="mono" style="color:#fff; min-width:52px; text-align:right;">65 &deg;/s</span>
           </label>
-          <button id="btnSound">
-            <svg class="lucide lucide-sm" id="sndIcon"><use href="#i-volume-2"/></svg>
-            <span id="sndLbl">Sound: ON</span>
-          </button>
-          <button id="btnPause">
-            <svg class="lucide lucide-sm" id="pauseIcon"><use href="#i-pause"/></svg>
-            <span id="pauseLbl">Pause</span>
-          </button>
-          <div style="display:flex; gap:4px; margin-left:auto;">
-            <button data-speed="0.5" class="speed-btn">0.5&times;</button>
-            <button data-speed="1" class="speed-btn active">1&times;</button>
-            <button data-speed="2" class="speed-btn">2&times;</button>
+          <div style="font-size:11.5px; color:var(--muted);">
+            Click anywhere on the radar to drop a drone (or move mouse + click to fire in Manual mode).
           </div>
         </div>
       </section>
 
-      <!-- RIGHT: Dual-MCU Bridge, Uno Bench, Signal Lab, Duel & Log -->
-      <div class="right-stack">
-        <!-- Dual-MCU Bridge -->
-        <section class="card">
-          <div class="section-head">
-            <h2 class="section-title-sm">
-              <svg class="lucide"><use href="#i-cpu"/></svg>
-              <span>Dual-MCU Hardware-in-the-Loop Bridge</span>
-            </h2>
-            <span id="uartStatus" class="tag tag-ok mono">CRC-8 OK / 0 ERR</span>
-          </div>
-          <div class="mcu-bridge">
-            <div class="mcu-node mega">
-              <div class="mcu-name">Arduino Mega 2560</div>
-              <div class="mcu-role">World, Physics &amp; Radar Display</div>
-              <div class="mcu-spec">30.2 KB Flash / Raw coords only</div>
-            </div>
-            <div class="wire-mid">
-              <div style="color:#38bdf8; display:flex; align-items:center; gap:3px;"><span>$T</span><svg class="lucide lucide-sm"><use href="#i-arrow-right"/></svg></div>
-              <div class="wire-track" id="wireTx"><div class="pkt-dot tx" id="dotTx"></div></div>
-              <div class="wire-track" id="wireRx"><div class="pkt-dot rx" id="dotRx"></div></div>
-              <div style="color:#4ade80; display:flex; align-items:center; gap:3px;"><svg class="lucide lucide-sm"><use href="#i-arrow-left"/></svg><span>$C</span></div>
-            </div>
-            <div class="mcu-node uno" id="unoNodeCard">
-              <div class="mcu-name">Arduino Uno (2 KB RAM)</div>
-              <div class="mcu-role">8-Bit Fire-Control Computer</div>
-              <div class="mcu-spec">Alpha-Beta / Lead / 816 B free</div>
-            </div>
-          </div>
-          <div class="pkt-mini">
-            <div class="pkt-row"><span style="color:#38bdf8; font-weight:700;">M&rarr;U </span><span id="pktTx">$T,0,900,90,0,0*00</span></div>
-            <div class="pkt-row"><span style="color:#4ade80; font-weight:700;">U&rarr;M </span><span id="pktRx">$C,900,0,90,-1,0*00</span></div>
-          </div>
-        </section>
-
-        <!-- Uno OLED + Servo + LEDs/Buzzer -->
-        <section class="card">
-          <div class="section-head">
-            <h2 class="section-title-sm">
-              <svg class="lucide"><use href="#i-gauge"/></svg>
-              <span>Arduino Uno Outputs (OLED, Servo, LEDs &amp; Buzzer)</span>
-            </h2>
-            <span id="servoPwm" class="mono" style="font-size:11.5px; color:var(--muted);">1500 &mu;s / 50 Hz</span>
-          </div>
-          <div class="bench-grid">
-            <div id="oledBox" class="oled">
-              <div id="oled0">HELIOS FIRE-CTRL</div>
-              <div id="oled1">MODE: AUTO-LEAD</div>
-              <div id="oled2">LINK:OK   CRC:0</div>
-              <div id="oled3">LOCK: ID --  FR:0</div>
-              <div id="oled4">ANG: 090 -&gt; CMD: 090</div>
-              <div id="oled5">LEAD:  +0D FIRE:NO </div>
-              <div id="oled6">FREE RAM: 816B</div>
-              <div id="oled7">D9:SERVO D7:LK D8:LS</div>
-            </div>
-            <div class="act-panel">
-              <svg viewBox="0 0 210 108" style="width:100%; max-width:210px; height:auto;">
-                <path d="M 28 88 A 77 77 0 0 1 182 88" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4" />
-                <text x="6" y="92" font-size="11" fill="#8b9bb0">180&deg;</text>
-                <text x="97" y="12" font-size="11" fill="#8b9bb0">90&deg;</text>
-                <text x="188" y="92" font-size="11" fill="#8b9bb0">0&deg;</text>
-                <line id="servoCmdLine" x1="105" y1="88" x2="105" y2="16" stroke="#0ea5e9" stroke-opacity="0.65" stroke-width="1.75" stroke-dasharray="3 3" />
-                <rect x="82" y="75" width="46" height="25" rx="2" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.25" />
-                <g id="servoHorn" transform="translate(105 88) rotate(0)">
-                  <path d="M -6 7 L -4.5 -56 A 4.5 4.5 0 0 1 4.5 -56 L 6 7 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.25" />
-                  <circle cx="0" cy="-48" r="2" fill="#334155" />
-                  <circle cx="0" cy="0" r="7" fill="#e6edf5" stroke="#0f172a" stroke-width="1.75" />
-                </g>
-                <text id="servoAngTxt" x="105" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e6edf5">90.0&deg; (D9)</text>
-              </svg>
-              <div class="led-trio">
-                <div class="led-cell"><span id="ledLock" class="bulb" style="background:#3a3214;"></span><span>LOCK D7</span></div>
-                <div class="led-cell"><span id="ledLaser" class="bulb" style="background:#3b1616;"></span><span>LASER D8</span></div>
-                <div class="led-cell"><span id="ledBuzz" class="bulb" style="background:#142233;"></span><span id="buzzLbl">BUZZ D6</span></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Signal Lab + Accuracy Duel + Log -->
-        <section class="card" style="display:flex; flex-direction:column; gap:10px;">
-          <div class="section-head" style="margin-bottom:0;">
-            <h2 class="section-title-sm">
-              <svg class="lucide"><use href="#i-activity"/></svg>
-              <span>Signal Lab (Oscilloscope + Logic Analyzer)</span>
-            </h2>
-            <span id="labChip" class="mono" style="font-size:11px; color:#4ade80;">CH1 50Hz / D0-D1 38400</span>
-          </div>
-          <canvas id="labCanvas" width="600" height="132"></canvas>
-
-          <div class="duel-grid">
-            <div class="duel-card">
-              <div style="display:flex; justify-content:space-between; font-size:12px;">
-                <strong style="color:#4ade80;">AUTO-LEAD (Smart)</strong>
-                <span id="leadAcc" class="mono" style="font-weight:700;">--%</span>
-              </div>
-              <div class="mono" style="font-size:11px; color:var(--muted); margin-top:2px;">Hits: <span id="leadHits" style="color:#fff;">0</span> / <span id="leadShots" style="color:#fff;">0</span></div>
-              <div class="duel-bar"><div id="leadBar" class="duel-fill" style="background:var(--green);"></div></div>
-            </div>
-            <div class="duel-card">
-              <div style="display:flex; justify-content:space-between; font-size:12px;">
-                <strong style="color:#facc15;">AUTO-NOLEAD (Naive)</strong>
-                <span id="noleadAcc" class="mono" style="font-weight:700;">--%</span>
-              </div>
-              <div class="mono" style="font-size:11px; color:var(--muted); margin-top:2px;">Hits: <span id="noleadHits" style="color:#fff;">0</span> / <span id="noleadShots" style="color:#fff;">0</span></div>
-              <div class="duel-bar"><div id="noleadBar" class="duel-fill" style="background:var(--amber);"></div></div>
-            </div>
-          </div>
-
-          <div class="section-head" style="margin-bottom:0; margin-top:2px;">
-            <span class="section-title-sm" style="font-size:11px; color:var(--muted);">
-              <svg class="lucide lucide-sm"><use href="#i-terminal"/></svg>
-              <span>Event Log (Mega USB Serial)</span>
-            </span>
-          </div>
-          <div id="eventLog" class="log-box"></div>
-        </section>
-      </div>
-    </main>
-
-    <!-- ==================== BELOW-THE-FOLD: ENGINEERING STORY & PROOF ==================== -->
-    <section id="engineering-story" class="story-section">
-      <div class="card">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:14px;">
-          <div>
-            <span class="tag tag-info" style="margin-bottom:8px;">ARCHITECTURE &amp; VERIFICATION</span>
-            <h2 class="section-title">Dual-AVR Hardware-in-the-Loop Air-Defense Testbench</h2>
-            <p class="section-sub">Measured results from both live <code>ewsim.io</code> mixed-signal simulation and automated C++ host testing.</p>
-          </div>
-          <a class="link-btn btn-primary" href="https://ewsim.io/projects/156" target="_blank" rel="noopener">
-            <span>Inspect Live Circuit on EWsim.io</span>
-            <svg class="lucide lucide-sm"><use href="#i-external-link"/></svg>
-          </a>
+      <!-- Clean Bridge to Dedicated Technical Page -->
+      <a class="tech-promo" href="technical.html">
+        <div>
+          <strong>Want the engineering details?</strong>
+          <span>Live OLED, Servo, Oscilloscope, Logic Analyzer, UART &amp; 14/14 test results</span>
         </div>
-
-        <div class="kpi-grid">
-          <div class="kpi green"><div class="val">100% vs 0%</div><div class="lbl">A/B Lead-Angle Proof<br />(22 u/s crossing, 40 &deg;/s)</div></div>
-          <div class="kpi"><div class="val">6.0&times;</div><div class="lbl">Alpha-Beta Noise Reduction<br />(5.02 vs 30.18 u/s RMS)</div></div>
-          <div class="kpi"><div class="val">816 B</div><div class="lbl">Live Free SRAM on Uno<br />(Zero String / Zero Heap)</div></div>
-          <div class="kpi green"><div class="val">0 ERR</div><div class="lbl">CRC-8/ATM UART Errors<br />(38400 baud, live + soak)</div></div>
-          <div class="kpi amber"><div class="val">14 / 14</div><div class="lbl">Automated C++ Unit Tests<br />(-Wall -Wextra -Werror)</div></div>
-        </div>
-      </div>
-
-      <div class="story-cols">
-        <div class="card story-card">
-          <h3><svg class="lucide"><use href="#i-alert-triangle"/></svg> 1. The Problem</h3>
-          <p>High-speed crossing drones defeat naive &ldquo;aim-at-current-position&rdquo; turrets. Real hardware has mechanical rotation inertia and firing capacitor latency (<code>450 ms</code>). By the time a turret turns and fires, the target has moved out of the beam — producing a clean miss every time.</p>
-        </div>
-        <div class="card story-card">
-          <h3><svg class="lucide"><use href="#i-cpu"/></svg> 2. Dual-MCU HIL Solution</h3>
-          <p>Instead of cheating in a single script, HELIOS separates the <strong>plant simulator</strong> (Arduino Mega 2560) from the <strong>8-bit fire-control computer</strong> (Arduino Uno, <code>2 KB</code> RAM). Only raw noisy <code>(x, y)</code> coordinates cross a CRC-8 UART wire. Uno runs Alpha-Beta filtering, threat scoring, iterative lead prediction, PWM actuation, and link-loss failsafe independently.</p>
-        </div>
-        <div class="card story-card">
-          <h3><svg class="lucide"><use href="#i-layers"/></svg> 3. Real-Hardware Deployment</h3>
-          <p>Because the Uno only reads standard <code>$T,&lt;id,x,y&gt;</code> UART frames, the <strong>exact same Uno firmware</strong> can deploy straight onto a real physical pan-tilt Servo/Laser turret fed by a real LiDAR, ultrasonic scanner, or OpenCV camera — with <strong>zero changes</strong> to the Uno code.</p>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title" style="font-size:17px; margin-bottom:12px;">Implementation Steps</h2>
-        <div class="steps-grid">
-          <div class="step-card">
-            <div class="step-num">STEP 01</div>
-            <h4>Hardware Bring-Up</h4>
-            <p>Verified ILI9341 RGB565 colors (<code>MADCTL=0x48</code>), OLED upright orientation (<code>0x3C</code>), Servo bounds (<code>1000–2000 &mu;s</code>), and dual-MCU UART echo before writing application logic.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STEP 02</div>
-            <h4>CRC-8 UART Protocol</h4>
-            <p>Designed deterministic ASCII framing (<code>$T</code> telemetry, <code>$C</code> commands) at <code>38400</code> baud protected by CRC-8/ATM (<code>0x07</code>) and instant <code>$</code> resynchronization.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STEP 03</div>
-            <h4>8-Bit Uno Fire-Control</h4>
-            <p>Wrote a zero-framebuffer SSD1306 driver (<code>1,024 B</code> SRAM saved), Alpha-Beta tracker (<code>&alpha;=0.65, &beta;=0.25</code>), threat scorer, 4-iter lead solver, and <code>1000 ms</code> link-loss safe-park.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STEP 04</div>
-            <h4>Mega Plant &amp; Cockpit UI</h4>
-            <p>Built honest slew + <code>450 ms</code> charge ray-cast physics, Wave 1&rarr;2 auto A/B proof, Wave 3+ noise &amp; curving drones, MFD TFT HUD, and hit-only <code>1 kHz</code> buzzer chirp.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STEP 05</div>
-            <h4>Lab &amp; Unit Verification</h4>
-            <p>Verified live <code>50 Hz</code> PWM on EWsim&rsquo;s Oscilloscope, <code>38400</code> UART bursts on the Logic Analyzer, and passed <code>14 / 14</code> automated <code>g++</code> HIL unit tests with zero warnings.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title" style="font-size:17px; margin-bottom:12px;">Key Engineering Challenges Solved</h2>
-        <div class="challenge-grid">
-          <div class="ch-card">
-            <h4>2 KB SRAM Limit on Arduino Uno</h4>
-            <p>Standard OLED libraries consume <code>1,024 B</code> (50% of Uno RAM) for a framebuffer. Our custom page-mode driver streams glyphs straight from <code>PROGMEM</code> in <code>&le;19 B</code> I&sup2;C chunks with an 8-row FNV-1a hash cache — leaving <strong>816 B free SRAM</strong>.</p>
-          </div>
-          <div class="ch-card">
-            <h4>Browser Simulator Speed Variation (~1% Real-Time)</h4>
-            <p>Hardcoding <code>dt = 0.15 s</code> breaks physics under variable simulation speed. Mega sends wrap-safe <code>uint16_t</code> simulated timestamps in every <code>$T</code> packet so Uno&rsquo;s velocity tracker stays mathematically invariant.</p>
-          </div>
-          <div class="ch-card">
-            <h4>Passive Buzzer Current &amp; Simulation Lag</h4>
-            <p>A <code>42 &Omega;</code> buzzer needs a <code>100 &Omega;</code> series resistor on <code>D6</code>, and continuous <code>tone()</code> calls slowed EWsim heavily. Switching to a crisp <strong>hit-only <code>1 kHz / 50 ms</code> kill chirp</strong> preserves audio feedback with zero stalls.</p>
-          </div>
-          <div class="ch-card">
-            <h4><code>arduino-cli</code> Auto-Prototype Compilation Bug</h4>
-            <p>Arduino&rsquo;s preprocessor hoists function prototypes above custom <code>struct</code> declarations, breaking builds. Refactoring all sketch interfaces to primitive pointers eliminated compilation errors permanently.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" style="overflow-x:auto;">
-        <h2 class="section-title" style="font-size:17px; margin-bottom:10px;">Hardware BOM &amp; Exact EWsim Pinout</h2>
-        <table>
-          <thead>
-            <tr><th>Component</th><th>Connected Board</th><th>Exact Pins</th><th>Role in System</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>ILI9341 240&times;320 SPI TFT</td><td>Arduino Mega 2560</td><td><code>CS:D53 DC:D49 RS:D48 DI:D51 CK:D52 DO:D50</code></td><td>Tactical radar HUD &amp; live status strip</td></tr>
-            <tr><td>SSD1306 128&times;64 I&sup2;C OLED</td><td>Arduino Uno</td><td><code>SDA:A4 SCL:A5</code> (addr <code>0x3C</code>, 400 kHz)</td><td>Live fire-control stats, failsafe &amp; free RAM</td></tr>
-            <tr><td>UART Cross-Link + GND</td><td>Mega &harr; Uno</td><td><code>D18 TX1&rarr;RX0</code>, <code>D19 RX1&larr;TX1</code>, <code>GND&mdash;GND</code></td><td>Full-duplex <code>38400</code> baud CRC-8 link</td></tr>
-            <tr><td>SG90 Servo Motor</td><td>Arduino Uno</td><td><code>Sig:~9</code> (<code>1000&ndash;2000 &mu;s</code>), <code>5V / GND</code></td><td>Physical turret actuator (safe-parks <code>90&deg;</code>)</td></tr>
-            <tr><td>Lock &amp; Laser LEDs</td><td>Arduino Uno</td><td><code>Lock:D7</code> (yellow), <code>Laser:D8</code> (red)</td><td>Target lock &amp; <code>120 ms</code> laser fire pulse</td></tr>
-            <tr><td>Passive Buzzer + 100 &Omega;</td><td>Arduino Mega 2560</td><td><code>D6 &rarr; 100 &Omega; &rarr; +</code>, <code>&minus; &rarr; GND</code></td><td>Hit-only <code>1 kHz (50 ms)</code> kill confirmation</td></tr>
-            <tr><td>Potentiometer &amp; Buttons</td><td>Arduino Mega 2560</td><td><code>Pot:A2</code>, <code>Mode:D24</code>, <code>Swarm:D26</code>, <code>Joy:A0/A1/D22</code></td><td>Slew speed (<code>30&ndash;180 &deg;/s</code>) &amp; interactive overrides</td></tr>
-            <tr><td>Oscilloscope &amp; Logic Analyzer</td><td>Virtual Test Bench</td><td><code>Ch1:Uno~9</code> / <code>D0:D18 D1:D19 D2:Uno8</code></td><td>Live <code>50 Hz</code> PWM &amp; <code>38400</code> UART proof</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <footer>
-      PROJECT HELIOS / DUAL-AVR HIL AIR-DEFENSE SIMULATION / EWSIM.IO PROJECT #156
-    </footer>
-  </div>
+        <svg class="lucide lucide-lg" style="color:#38bdf8;"><use href="#i-arrow-right"/></svg>
+      </a>
+    </aside>
+  </main>
 
   <script>
     (() => {
       'use strict';
 
-      // ==================== CORE SIMULATION CONSTANTS ====================
+      // Exact HELIOS firmware physics constants
       const SIM_TICK_MS = 150;
       const LASER_CHARGE_MS = 450;
-      const LASER_VIS_MS = 210;
-      const LASER_LATCH_MS = 120;
-      const EXPLOSION_VIS_MS = 380;
-      const HUB_FLASH_MS = 300;
-      const WAVE_CLEAR_MS = 1000;
-      const GAMEOVER_RESTART_MS = 3000;
-      const MANUAL_FIRE_COOLDOWN_MS = 550;
-      const NOLEAD_DEMO_SLEW = 45;
-      const LINK_TIMEOUT_MS = 1000;
-      const RADAR_NOISE_AMP = 2;
-
-      const MAX_ACTIVE_DRONES = 4;
-      const MAX_TRACK_SLOTS = 6;
-      const BASE_HP_INIT = 5;
-      const BREACH_RADIUS = 8.0;
+      const LASER_VIS_MS = 230;
+      const EXPLOSION_VIS_MS = 420;
+      const FIRE_COOLDOWN_MS = 550;
       const HIT_RADIUS = 7.0;
-
-      const TRACK_ALPHA = 0.65;
-      const TRACK_BETA = 0.25;
-      const DT_MIN_S = 0.02;
-      const DT_MAX_S = 1.00;
-      const TRACK_STALE_MS = 600;
-
+      const RADAR_R_OUT = 105;
       const LEAD_T_LAT_S = 0.48;
       const LEAD_ITERS = 4;
       const LEAD_MAX_T_S = 3.0;
       const FIRE_TOL_DEG = 3.5;
       const FIRE_MAX_RANGE = 102.0;
-      const FIRE_COOLDOWN_MS = 550;
-
-      const MODE_AUTO_LEAD = 0;
-      const MODE_AUTO_NOLEAD = 1;
-      const MODE_MANUAL = 2;
-
-      const STATE_PLAYING = 1;
-      const STATE_GAMEOVER = 2;
-
-      const RADAR_R_OUT = 105;
+      const TRACK_ALPHA = 0.65;
+      const TRACK_BETA = 0.25;
       const DEG2RAD = Math.PI / 180;
       const RAD2DEG = 180 / Math.PI;
 
       const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-      const clampi = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
-      const u16Diff = (a, b) => ((a - b) & 0xffff) >>> 0;
 
-      // ==================== HIT-ONLY WEB AUDIO (1 kHz, 50 ms) ====================
+      // Deterministic 3-drone crossing script (identical in Part 1 and Part 2)
+      const SCRIPTED_DRONES = [
+        { id: 1, x: -48, y: 52, vx:  22, vy: 0, startDeg: 150 },
+        { id: 2, x:  48, y: 56, vx: -22, vy: 0, startDeg:  30 },
+        { id: 3, x: -48, y: 50, vx:  22, vy: 0, startDeg: 150 },
+      ];
+
+      // Optional hit-only Web Audio chirp (1 kHz, 50 ms matching Mega D6 buzzer)
       let audioCtx = null;
-      let soundEnabled = true;
-      let buzzFlashUntil = 0;
-
+      let soundOn = true;
       function unlockAudio() {
         if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       }
-
       function chirpHit() {
-        buzzFlashUntil = mega.simNow + 180;
-        if (!soundEnabled || !audioCtx) return;
+        if (!soundOn || !audioCtx) return;
         try {
           const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
+          const g = audioCtx.createGain();
           osc.type = 'square';
           osc.frequency.value = 1000;
-          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.055);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.06);
+          g.gain.setValueAtTime(0.055, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.055);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.06);
         } catch (_) {}
       }
 
-      // ==================== CRC-8/ATM ====================
-      function crc8Compute(str) {
-        let crc = 0x00;
-        for (let i = 0; i < str.length; i++) {
-          crc ^= str.charCodeAt(i) & 0xff;
-          for (let b = 0; b < 8; b++) {
-            crc = (crc & 0x80) ? (((crc << 1) ^ 0x07) & 0xff) : ((crc << 1) & 0xff);
-          }
-        }
-        return crc;
-      }
-      const crc8Hex = (s) => crc8Compute(s).toString(16).toUpperCase().padStart(2, '0');
+      // Phases: 'start' | 'nolead' | 'intermission' | 'lead' | 'finale' | 'free'
+      let phase = 'start';
+      let predictionOn = false;
+      let manualMode = false;
+      let slewDps = 40;
+      let simNow = 1000;
+      let nextId = 10;
+      let scriptIdx = 0;
+      let scriptPauseUntil = 0;
+      let baseHp = 5;
 
-      // ==================== PRNG ====================
-      let rngState = 0x1234abcd >>> 0;
-      const lcgNext = () => (rngState = (Math.imul(rngState, 1664525) + 1013904223) >>> 0);
-      const rngRange = (lo, hi) => (hi <= lo ? lo : lo + (lcgNext() % (hi - lo + 1)));
+      let turretDeg = 150;
+      let prevTurretDeg = 150;
+      let cmdDeg = 150;
+      let lockId = -1;
+      let predX = 0;
+      let predY = 60;
 
-      // ==================== SIGNAL LAB STATE ====================
-      let uartCut = false;
-      let txPulseRem = 0;
-      let rxPulseRem = 0;
-      let scopePhase = 0;
-      let sweepAngle = 0;
-      const MAX_LAB = 88;
-      const labBuf = Array.from({ length: MAX_LAB }, () => ({ d0: 0, d1: 0, d2: 0 }));
+      let chargeActive = false;
+      let chargeFireMs = 0;
+      let chargeDeg = 150;
+      let laserOffMs = 0;
+      let laserEndX = 0;
+      let laserEndY = 0;
+      let cdActive = false;
+      let lastFireMs = 0;
+      let manualCdUntil = 0;
 
-      // ==================== VISUAL FX STATE ====================
+      const drones = [];
+      const tracks = [];
+      const explosions = [];
       const particles = [];
       const callouts = [];
-
-      function spawnBurst(wx, wy) {
-        for (let i = 0; i < 14; i++) {
-          const a = Math.random() * Math.PI * 2;
-          const sp = 14 + Math.random() * 42;
-          particles.push({
-            x: wx, y: wy,
-            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-            life: 0.42 + Math.random() * 0.22, maxLife: 0.64,
-            color: i % 2 === 0 ? '#facc15' : '#fb923c'
-          });
-        }
-      }
-
-      function addCallout(wx, wy, text, color) {
-        callouts.push({ x: wx, y: wy, text, color, life: 1.0 });
-      }
-
-      // ==================== UNO FIRE-CONTROL STATE ====================
-      const uno = {
-        tracks: [],
-        lastMode: MODE_AUTO_LEAD,
-        lastTurretDeg: 90, lastCmdDeg: 90,
-        lastLockId: -1, lastLockFrames: 0,
-        lastLeadDeg: 0, lastFireFlag: 0,
-        cooldownActive: false, lastFireTU16: 0,
-        laserOffMs: 0, lastRxMs: 0,
-        rxCount: 0, crcErr: 0,
-        havePacket: false, failsafeActive: false,
-        servoDeg: 90, ledLock: false, ledLaser: false,
+      const stats = {
+        noStopped: 0, noShots: 0, noHits: 0,
+        ldStopped: 0, ldShots: 0, ldHits: 0,
       };
 
-      function resetUno() {
-        uno.tracks = Array.from({ length: MAX_TRACK_SLOTS }, () => ({
-          id: -1, active: false, frames: 0, t_prev: 0, x: 0, y: 0, vx: 0, vy: 0
-        }));
-        uno.lastMode = MODE_AUTO_LEAD;
-        uno.lastTurretDeg = 90; uno.lastCmdDeg = 90;
-        uno.lastLockId = -1; uno.lastLockFrames = 0;
-        uno.lastLeadDeg = 0; uno.lastFireFlag = 0;
-        uno.cooldownActive = false; uno.lastFireTU16 = 0;
-        uno.laserOffMs = 0; uno.lastRxMs = 0;
-        uno.rxCount = 0; uno.crcErr = 0;
-        uno.havePacket = false; uno.failsafeActive = false;
-        uno.servoDeg = 90; uno.ledLock = false; uno.ledLaser = false;
+      let cursorActive = false;
+      let cursorX = 0, cursorY = 70;
+      let sweepAngle = 0;
+
+      function clearEntities() {
+        drones.length = 0;
+        tracks.length = 0;
+        explosions.length = 0;
+        particles.length = 0;
+        callouts.length = 0;
+        lockId = -1;
+        chargeActive = false;
+        laserOffMs = 0;
+        cdActive = false;
+        lastFireMs = 0;
       }
 
-      function updateTrack(id, xm, ym, tNow) {
-        const idx = uno.tracks.findIndex(t => t.active && t.id === id);
-        if (idx >= 0) {
-          const s = uno.tracks[idx];
-          const dt = clamp(u16Diff(tNow, s.t_prev) * 0.001, DT_MIN_S, DT_MAX_S);
-          if (s.frames === 1) {
-            s.vx = (xm - s.x) / dt; s.vy = (ym - s.y) / dt;
-            s.x = xm; s.y = ym; s.frames = 2;
-          } else {
-            const xp = s.x + s.vx * dt, yp = s.y + s.vy * dt;
-            const rx = xm - xp, ry = ym - yp;
-            s.x = xp + TRACK_ALPHA * rx; s.y = yp + TRACK_ALPHA * ry;
-            s.vx += (TRACK_BETA / dt) * rx; s.vy += (TRACK_BETA / dt) * ry;
-            if (s.frames < 255) s.frames++;
-          }
-          s.t_prev = tNow;
-          return;
-        }
-        let slot = uno.tracks.findIndex(t => !t.active);
-        if (slot < 0) {
-          let maxAge = 0; slot = 0;
-          for (let i = 0; i < MAX_TRACK_SLOTS; i++) {
-            const age = u16Diff(tNow, uno.tracks[i].t_prev);
-            if (age >= maxAge) { maxAge = age; slot = i; }
-          }
-        }
-        uno.tracks[slot] = { id, active: true, frames: 1, t_prev: tNow, x: xm, y: ym, vx: 0, vy: 0 };
+      function spawnScriptedDrone(idx) {
+        const spec = SCRIPTED_DRONES[idx];
+        clearEntities();
+        turretDeg = spec.startDeg;
+        prevTurretDeg = spec.startDeg;
+        cmdDeg = spec.startDeg;
+        drones.push({
+          id: spec.id, x: spec.x, y: spec.y, vx: spec.vx, vy: spec.vy,
+          trail: [{ x: spec.x, y: spec.y }]
+        });
       }
 
-      function expireStale(tNow) {
-        for (const t of uno.tracks) {
-          if (t.active && u16Diff(tNow, t.t_prev) > TRACK_STALE_MS) {
-            t.active = false; t.id = -1; t.frames = 0;
-          }
-        }
+      function spawnCustomDrone(wx, wy) {
+        if (drones.length >= 4) return;
+        const speed = 15 + Math.random() * 7;
+        const tx = wx > 0 ? -38 : 38;
+        const ty = 28 + Math.random() * 24;
+        const dx = tx - wx, dy = ty - wy, dist = Math.max(1, Math.hypot(dx, dy));
+        drones.push({
+          id: nextId++, x: wx, y: wy,
+          vx: (dx / dist) * speed, vy: (dy / dist) * speed,
+          trail: [{ x: wx, y: wy }]
+        });
       }
 
-      function unoProcess(frameStr, simNow) {
-        if (!frameStr.startsWith('$') || !frameStr.endsWith('\n')) { uno.crcErr++; return null; }
-        const body = frameStr.slice(1, -1);
-        const star = body.lastIndexOf('*');
-        if (star < 0 || body.length - star !== 3) { uno.crcErr++; return null; }
-        const payload = body.slice(0, star);
-        if (crc8Hex(payload) !== body.slice(star + 1)) { uno.crcErr++; return null; }
-        const p = payload.split(',');
-        if (p[0] !== 'T' || p.length < 6) { uno.crcErr++; return null; }
+      function showOverlay(id) {
+        ['ovStart', 'ovIntermission', 'ovFinale'].forEach(oid => {
+          document.getElementById(oid).classList.toggle('hidden', oid !== id);
+        });
+      }
 
-        const tNow = parseInt(p[1], 10) & 0xffff;
-        const turretDeg = parseInt(p[2], 10) * 0.1;
-        const slewDps = parseInt(p[3], 10);
-        const mode = parseInt(p[4], 10);
-        const n = parseInt(p[5], 10);
+      function updateStoryUI() {
+        const banner = document.getElementById('phaseBanner');
+        const kicker = document.getElementById('phaseKicker');
+        const title = document.getElementById('phaseTitle');
+        const counter = document.getElementById('droneCounter');
+        const copy = document.getElementById('storyCopy');
+        const phaseTag = document.getElementById('phaseTag');
+        const skipBtn = document.getElementById('btnSkipPart2');
+        const restartBtn = document.getElementById('btnRestartTop');
+        const freeCtrl = document.getElementById('freeControls');
 
-        if (uno.cooldownActive && u16Diff(tNow, uno.lastFireTU16) >= FIRE_COOLDOWN_MS) uno.cooldownActive = false;
-        for (let i = 0; i < n; i++) {
-          updateTrack(parseInt(p[6 + i * 3], 10), parseInt(p[7 + i * 3], 10), parseInt(p[8 + i * 3], 10), tNow);
-        }
-        expireStale(tNow);
+        const s1 = document.getElementById('stepBtn1');
+        const s2 = document.getElementById('stepBtn2');
+        const s3 = document.getElementById('stepBtn3');
+        s1.className = 'step-item';
+        s2.className = 'step-item';
+        s3.className = 'step-item';
+        freeCtrl.classList.remove('show');
+        skipBtn.style.display = 'none';
+        restartBtn.style.display = 'none';
 
-        const effSlew = Math.max(10, slewDps);
-        let cmdDeg = clamp(turretDeg, 0, 180);
-        let px = 0, py = 90, lockId = -1, lockFrames = 0, leadDeg = 0, fire = 0;
-
-        if (mode === MODE_MANUAL) {
-          px = Math.cos(cmdDeg * DEG2RAD) * 90;
-          py = Math.sin(cmdDeg * DEG2RAD) * 90;
+        if (phase === 'start') {
+          banner.className = 'phase-banner';
+          kicker.textContent = 'LEVEL-5 AIRSPACE ALERT';
+          title.textContent = '3 hostile crossing drones detected';
+          counter.textContent = 'READY'; counter.className = 'tag tag-red mono';
+          phaseTag.textContent = 'READY';
+          copy.innerHTML = 'Click <strong>Start Demo: Without Prediction</strong> to watch three fast drones cross our airspace while the turret fires with no lead calculation.';
+        } else if (phase === 'nolead' || phase === 'intermission') {
+          banner.className = 'phase-banner';
+          kicker.textContent = 'PART 1 OF 2 — WITHOUT PREDICTION';
+          title.textContent = 'Standard turret aims where the drone IS right now';
+          counter.textContent = `DRONE ${Math.min(3, scriptIdx + 1)} OF 3`; counter.className = 'tag tag-amber mono';
+          phaseTag.textContent = 'STEP 1 / 3';
+          s1.classList.add('active-amber');
+          copy.innerHTML = 'Watch closely: the laser takes <strong>0.45 seconds</strong> to charge and fire. By the time the beam reaches the sky, the fast drone has already moved away.';
+          skipBtn.style.display = 'inline-flex';
+          restartBtn.style.display = 'inline-flex';
+        } else if (phase === 'lead' || phase === 'finale') {
+          banner.className = 'phase-banner lead';
+          kicker.textContent = 'PART 2 OF 2 — WITH HELIOS PREDICTION';
+          title.textContent = 'Same 3 drones — now aiming ahead of their path';
+          counter.textContent = `DRONE ${Math.min(3, scriptIdx + 1)} OF 3`; counter.className = 'tag tag-green mono';
+          phaseTag.textContent = 'STEP 2 / 3';
+          s1.classList.add('done');
+          s2.classList.add('active-green');
+          copy.innerHTML = 'The <strong>green dashed line and [+] crosshair</strong> show where the Uno predicts the drone will be when the laser finishes charging — intercepting every target.';
+          restartBtn.style.display = 'inline-flex';
         } else {
-          let bestIdx = -1, bestScore = 1e9;
-          for (let i = 0; i < MAX_TRACK_SLOTS; i++) {
-            const s = uno.tracks[i];
-            if (!s.active || s.t_prev !== tNow) continue;
-            const r = Math.max(1, Math.hypot(s.x, s.y));
-            const vClose = -(s.x * s.vx + s.y * s.vy) / r;
-            const tti = vClose > 2 ? r / vClose : r / 12 + 4;
-            const angI = clamp(Math.atan2(s.y, s.x) * RAD2DEG, 0, 180);
-            const tSlew = Math.abs(angI - turretDeg) / effSlew;
-            const score = tti + 0.60 * tSlew - (s.id === uno.lastLockId ? 0.50 : 0);
-            if (bestIdx < 0 || score < bestScore) { bestScore = score; bestIdx = i; }
-          }
-          if (bestIdx >= 0) {
-            const s = uno.tracks[bestIdx];
-            lockId = s.id; lockFrames = s.frames;
-            const angNow = clamp(Math.atan2(s.y, s.x) * RAD2DEG, 0, 180);
-            if (mode === MODE_AUTO_LEAD) {
-              let tLead = clamp(Math.abs(angNow - turretDeg) / effSlew + LEAD_T_LAT_S, 0, LEAD_MAX_T_S);
-              for (let it = 0; it < LEAD_ITERS; it++) {
-                px = s.x + s.vx * tLead;
-                py = Math.max(0, s.y + s.vy * tLead);
-                cmdDeg = clamp(Math.atan2(py, px) * RAD2DEG, 0, 180);
-                tLead = clamp(Math.abs(cmdDeg - turretDeg) / effSlew + LEAD_T_LAT_S, 0, LEAD_MAX_T_S);
-              }
-              leadDeg = clampi(cmdDeg - angNow, -180, 180);
+          banner.className = 'phase-banner free';
+          kicker.textContent = 'FREE PLAY — SANDBOX MODE';
+          title.textContent = manualMode ? 'Manual control active — aim with mouse & click to fire' : (predictionOn ? 'HELIOS Prediction ON — click radar to drop drones' : 'Prediction OFF — click radar to see lag misses');
+          counter.textContent = `${drones.length} ACTIVE`; counter.className = 'tag mono';
+          phaseTag.textContent = 'STEP 3 / 3';
+          s1.classList.add('done');
+          s2.classList.add('done');
+          s3.classList.add('active-blue');
+          copy.innerHTML = 'Toggle <strong>Prediction ON/OFF</strong>, launch a <strong>Swarm of 4</strong>, adjust <strong>Turret Speed</strong>, or switch to <strong>Manual Aim</strong>.';
+          freeCtrl.classList.add('show');
+          const pBtn = document.getElementById('btnTogglePred');
+          pBtn.textContent = `Prediction: ${predictionOn ? 'ON' : 'OFF'}`;
+          pBtn.className = predictionOn ? 'btn-green' : '';
+          document.getElementById('btnManual').textContent = `Manual Aim: ${manualMode ? 'ON' : 'OFF'}`;
+        }
+
+        // Update comparison scoreboard
+        const noPct = stats.noShots > 0 ? Math.round((stats.noHits * 100) / stats.noShots) : null;
+        const ldPct = stats.ldShots > 0 ? Math.round((stats.ldHits * 100) / stats.ldShots) : null;
+        document.getElementById('sbNoPct').textContent = noPct === null ? '--' : `${noPct}%`;
+        document.getElementById('sbNoDetail').textContent = `Stopped: ${stats.noStopped} / 3 | Shots: ${stats.noHits} / ${stats.noShots}`;
+        document.getElementById('sbNoBar').style.width = `${noPct || 0}%`;
+
+        document.getElementById('sbLdPct').textContent = ldPct === null ? '--' : `${ldPct}%`;
+        document.getElementById('sbLdDetail').textContent = `Stopped: ${stats.ldStopped} / 3 | Shots: ${stats.ldHits} / ${stats.ldShots}`;
+        document.getElementById('sbLdBar').style.width = `${ldPct || 0}%`;
+
+        // Base HP blocks
+        const hpSegs = Array.from(document.getElementById('hpBlocks').children);
+        const cls = baseHp <= 1 ? 'crit' : baseHp <= 3 ? 'warn' : '';
+        hpSegs.forEach((seg, i) => seg.className = 'hp-seg' + (i < baseHp ? (cls ? ' ' + cls : '') : ' off'));
+        document.getElementById('hpLbl').textContent = `${baseHp} / 5`;
+        document.getElementById('hpLbl').style.color = baseHp <= 1 ? '#f87171' : baseHp <= 3 ? '#facc15' : '#4ade80';
+      }
+
+      function startPart1() {
+        unlockAudio();
+        phase = 'nolead';
+        predictionOn = false;
+        manualMode = false;
+        slewDps = 40;
+        baseHp = 5;
+        scriptIdx = 0;
+        scriptPauseUntil = 0;
+        stats.noStopped = 0; stats.noShots = 0; stats.noHits = 0;
+        spawnScriptedDrone(0);
+        showOverlay(null);
+        updateStoryUI();
+      }
+
+      function startPart2() {
+        unlockAudio();
+        phase = 'lead';
+        predictionOn = true;
+        manualMode = false;
+        slewDps = 40;
+        baseHp = 5;
+        scriptIdx = 0;
+        scriptPauseUntil = 0;
+        stats.ldStopped = 0; stats.ldShots = 0; stats.ldHits = 0;
+        spawnScriptedDrone(0);
+        showOverlay(null);
+        updateStoryUI();
+      }
+
+      function startFreePlay() {
+        unlockAudio();
+        phase = 'free';
+        manualMode = false;
+        predictionOn = true;
+        slewDps = parseInt(document.getElementById('speedSlider').value, 10);
+        baseHp = 5;
+        clearEntities();
+        showOverlay(null);
+        spawnCustomDrone(-62, 72);
+        spawnCustomDrone(64, 62);
+        updateStoryUI();
+      }
+
+      // Alpha-Beta tracker & lead solver (exact Uno math)
+      function updateTrackerAndSolve(now) {
+        for (const d of drones) {
+          const mx = Math.round(d.x), my = Math.round(d.y);
+          let t = tracks.find(s => s.id === d.id);
+          if (!t) {
+            tracks.push({ id: d.id, frames: 1, tPrev: now, x: mx, y: my, vx: 0, vy: 0 });
+          } else {
+            const dt = clamp((now - t.tPrev) * 0.001, 0.02, 1.0);
+            if (t.frames === 1) {
+              t.vx = (mx - t.x) / dt; t.vy = (my - t.y) / dt;
+              t.x = mx; t.y = my; t.frames = 2;
             } else {
-              px = s.x; py = Math.max(0, s.y);
-              cmdDeg = clamp(Math.atan2(py, px) * RAD2DEG, 0, 180);
-              leadDeg = 0;
+              const xp = t.x + t.vx * dt, yp = t.y + t.vy * dt;
+              const rx = mx - xp, ry = my - yp;
+              t.x = xp + TRACK_ALPHA * rx; t.y = yp + TRACK_ALPHA * ry;
+              t.vx += (TRACK_BETA / dt) * rx; t.vy += (TRACK_BETA / dt) * ry;
+              t.frames++;
             }
-            if (lockFrames >= 2 && Math.abs(turretDeg - cmdDeg) <= FIRE_TOL_DEG && Math.hypot(px, py) <= FIRE_MAX_RANGE && !uno.cooldownActive) {
-              fire = 1; uno.lastFireTU16 = tNow; uno.cooldownActive = true;
-            }
+            t.tPrev = now;
           }
         }
-
-        const wasFail = uno.failsafeActive;
-        uno.lastMode = mode; uno.lastTurretDeg = clamp(turretDeg, 0, 180);
-        uno.lastCmdDeg = cmdDeg; uno.lastLockId = lockId; uno.lastLockFrames = lockFrames;
-        uno.lastLeadDeg = leadDeg; uno.lastFireFlag = fire; uno.servoDeg = cmdDeg;
-        uno.ledLock = lockId >= 0;
-        if (fire === 1) { uno.ledLaser = true; uno.laserOffMs = simNow + LASER_LATCH_MS; }
-        uno.rxCount++; uno.havePacket = true; uno.failsafeActive = false; uno.lastRxMs = simNow;
-        if (wasFail) {
-          logEvent('[FAILSAFE] Link restored — Uno resumed active interception!', 'ok');
-          setNarrator('<strong>Link Restored:</strong> Valid CRC-8 packets are flowing again. Uno exited safe-park and resumed target tracking.', 'ok');
-          syncUi();
+        // Expire stale
+        for (let i = tracks.length - 1; i >= 0; i--) {
+          if (now - tracks[i].tPrev > 600) tracks.splice(i, 1);
         }
-        const out = `C,${clampi(cmdDeg * 10, 0, 1800)},${clampi(px, -105, 105)},${clampi(py, 0, 105)},${lockId},${fire}`;
-        return `$${out}*${crc8Hex(out)}\n`;
-      }
 
-      function serviceFailsafe(simNow) {
-        if (uno.havePacket && (simNow - uno.lastRxMs) > LINK_TIMEOUT_MS) {
-          if (!uno.failsafeActive) {
-            uno.failsafeActive = true;
-            uno.servoDeg = 90; uno.lastCmdDeg = 90;
-            uno.lastLockId = -1; uno.lastLockFrames = 0;
-            uno.lastLeadDeg = 0; uno.lastFireFlag = 0;
-            uno.tracks.forEach(t => { t.active = false; t.id = -1; t.frames = 0; });
-            logEvent('[FAILSAFE] UART severed >1000 ms! Servo parked at 90 deg, Laser DISARMED.', 'err');
-            setNarrator('<strong>Act IV — Hardware Failsafe Engaged:</strong> UART link lost. Uno disarmed Laser D8, cleared Lock D7, and parked Servo safely at 90&deg;.', 'err');
-            syncUi();
-          }
-          uno.ledLock = false; uno.ledLaser = false; uno.laserOffMs = 0;
+        if (manualMode) { lockId = -1; return; }
+        if (cdActive && (now - lastFireMs) >= FIRE_COOLDOWN_MS) cdActive = false;
+
+        let best = null, bestScore = 1e9;
+        for (const t of tracks) {
+          if (t.tPrev !== now) continue;
+          const r = Math.max(1, Math.hypot(t.x, t.y));
+          const vClose = -(t.x * t.vx + t.y * t.vy) / r;
+          const tti = vClose > 2 ? r / vClose : r / 12 + 4;
+          const angI = clamp(Math.atan2(t.y, t.x) * RAD2DEG, 0, 180);
+          const score = tti + 0.60 * (Math.abs(angI - turretDeg) / slewDps) - (t.id === lockId ? 0.50 : 0);
+          if (score < bestScore) { bestScore = score; best = t; }
         }
-      }
+        if (!best) { lockId = -1; return; }
 
-      // ==================== MEGA PLANT STATE ====================
-      const mega = {
-        gameState: STATE_PLAYING, simNow: 0, stateEnterMs: 0, lastSpawnMs: 0,
-        waveClearMs: 0, waveClearing: false,
-        autoDemoMode: true, mode: MODE_AUTO_LEAD, slewDps: 90,
-        wave: 1, waveTotal: 3, waveSpawned: 0, waveMaxConcurrent: 2,
-        waveSpeedMin: 11, waveSpeedMax: 14, waveSpawnIntervalMs: 2000,
-        baseHp: BASE_HP_INIT, score: 0, shots: 0, hits: 0,
-        leadShots: 0, leadHits: 0, noleadShots: 0, noleadHits: 0,
-        benchmarkReported: false, radarNoiseEnabled: false,
-        nextDroneId: 1, turretDeg: 90, prevTurretDeg: 90, cmdDeg: 90,
-        predX: 0, predY: 90, lockId: -1,
-        laserOffMs: 0, laserEndX: 0, laserEndY: 0,
-        chargeActive: false, chargeFireMs: 0, chargeDeg: 90,
-        hubFlashOffMs: 0, manualFireReadyMs: 0,
-        txCount: 0, rxCount: 0, lastRxMs: 0, haveCmd: false, crcErr: 0,
-        drones: [], explosions: [],
-        lastTxFrame: '$T,0,900,90,0,0*00', lastRxFrame: '$C,900,0,90,-1,0*00',
-        cursorActive: false, cursorX: 0, cursorY: 75,
-        logs: [],
-      };
-
-      const elNarratorBox = document.getElementById('narratorBox');
-      const elNarratorText = document.getElementById('narratorText');
-      const elNarratorTag = document.getElementById('narratorTag');
-
-      function setNarrator(html, tone = '') {
-        elNarratorText.innerHTML = html;
-        elNarratorBox.className = 'narrator' + (tone ? ' ' + tone : '');
-      }
-
-      function logEvent(msg, tone = '') {
-        const sec = (mega.simNow / 1000).toFixed(1).padStart(5, ' ');
-        mega.logs.unshift({ t: sec, msg, tone });
-        if (mega.logs.length > 26) mega.logs.pop();
-        document.getElementById('eventLog').innerHTML = mega.logs.map(e => {
-          const c = e.tone === 'ok' ? 'log-ok' : e.tone === 'warn' ? 'log-warn' : e.tone === 'err' ? 'log-err' : '';
-          return `<div class="${c}"><span class="log-t">${e.t}s</span>${e.msg.replace(/</g, '&lt;')}</div>`;
-        }).join('');
-      }
-
-      function effectiveSlew() {
-        return (mega.autoDemoMode && mega.mode === MODE_AUTO_NOLEAD) ? Math.min(mega.slewDps, NOLEAD_DEMO_SLEW) : mega.slewDps;
-      }
-
-      function configureWave(w) {
-        mega.wave = w; mega.waveSpawned = 0; mega.waveClearing = false;
-        mega.radarNoiseEnabled = (w >= 3);
-        if (w === 3) {
-          logEvent('[RADAR] Sensor jitter (+/-2u) + curving evasive drones ENABLED', 'warn');
-          setNarrator('<strong>Act III — Real-World Chaos:</strong> Hostile drones now curve while radar readings shake (&plusmn;2 units). Watch Uno&rsquo;s Alpha-Beta filter smooth out noise (6.0&times; cleaner than raw math).', '');
-        }
-        if (mega.autoDemoMode) {
-          if (w % 2 === 0) {
-            mega.mode = MODE_AUTO_NOLEAD;
-            logEvent(`[DEMO] Wave ${w} -> AUTO-NOLEAD (45 dps cap — watch lag misses)`, 'warn');
-            setNarrator('<strong>Act II — Why Naive Aiming Fails:</strong> Prediction is OFF. Turret aims where the drone <em>was</em> — during the 450 ms laser charge, fast drones fly right past the beam.', 'warn');
-          } else {
-            mega.mode = MODE_AUTO_LEAD;
-            if (w === 1) {
-              setNarrator('<strong>Act I — Smart Lead Interception:</strong> Uno calculates where each drone will be 0.48 s ahead and aims at the dashed green <code>[+]</code> crosshair.', 'ok');
-            }
+        lockId = best.id;
+        const angNow = clamp(Math.atan2(best.y, best.x) * RAD2DEG, 0, 180);
+        let px = best.x, py = Math.max(0, best.y), cDeg = angNow;
+        if (predictionOn) {
+          let tLead = clamp(Math.abs(angNow - turretDeg) / slewDps + LEAD_T_LAT_S, 0, LEAD_MAX_T_S);
+          for (let i = 0; i < LEAD_ITERS; i++) {
+            px = best.x + best.vx * tLead;
+            py = Math.max(0, best.y + best.vy * tLead);
+            cDeg = clamp(Math.atan2(py, px) * RAD2DEG, 0, 180);
+            tLead = clamp(Math.abs(cDeg - turretDeg) / slewDps + LEAD_T_LAT_S, 0, LEAD_MAX_T_S);
           }
         }
-        if (w === 1) {
-          mega.waveTotal = 3; mega.waveSpeedMin = 11; mega.waveSpeedMax = 14; mega.waveSpawnIntervalMs = 1900; mega.waveMaxConcurrent = 2;
-        } else if (mega.autoDemoMode && w % 2 === 0) {
-          mega.waveTotal = 3; mega.waveSpeedMin = 19; mega.waveSpeedMax = 22; mega.waveSpawnIntervalMs = 1650; mega.waveMaxConcurrent = 2;
-        } else if (w === 3) {
-          mega.waveTotal = 5; mega.waveSpeedMin = 14; mega.waveSpeedMax = 18; mega.waveSpawnIntervalMs = 1500; mega.waveMaxConcurrent = 3;
-        } else {
-          mega.waveTotal = Math.min(8, 5 + (w - 3)); mega.waveSpeedMin = 16; mega.waveSpeedMax = 21; mega.waveSpawnIntervalMs = 1200; mega.waveMaxConcurrent = 4;
-        }
-      }
+        predX = px; predY = py; cmdDeg = cDeg;
 
-      function spawnDrone(forceCrossing = false) {
-        if (mega.drones.length >= MAX_ACTIVE_DRONES) return;
-        const crossing = forceCrossing || (mega.autoDemoMode && mega.mode === MODE_AUTO_NOLEAD) || rngRange(0, 99) < 60;
-        const angDeg = crossing ? (rngRange(0, 1) === 0 ? rngRange(18, 46) : rngRange(134, 162)) : rngRange(28, 152);
-        const r = rngRange(98, 102);
-        const x = Math.cos(angDeg * DEG2RAD) * r;
-        const y = Math.sin(angDeg * DEG2RAD) * r;
-        const spd = rngRange(mega.waveSpeedMin, mega.waveSpeedMax);
-        const tx = crossing ? (x > 0 ? rngRange(-45, -18) : rngRange(18, 45)) : rngRange(-6, 6);
-        const ty = crossing ? rngRange(22, 46) : 0;
-        const dx = tx - x, dy = ty - y, dist = Math.max(1, Math.hypot(dx, dy));
-        const turnRate = (mega.wave >= 3 && rngRange(0, 1) === 0) ? ((rngRange(0, 1) === 0 ? 1 : -1) * 0.18) : 0;
-
-        mega.drones.push({
-          id: mega.nextDroneId++, x, y,
-          vx: (dx / dist) * spd, vy: (dy / dist) * spd,
-          turnRate, trail: [{ x, y }],
-        });
-        if (mega.nextDroneId > 99) mega.nextDroneId = 1;
-        mega.waveSpawned++; mega.lastSpawnMs = mega.simNow;
-      }
-
-      function spawnDroneAt(x, y, minS, maxS) {
-        if (mega.drones.length >= MAX_ACTIVE_DRONES) return;
-        const spd = rngRange(minS, maxS);
-        const tx = x > 0 ? rngRange(-45, -15) : rngRange(15, 45);
-        const ty = rngRange(18, 42);
-        const dx = tx - x, dy = ty - y, dist = Math.max(1, Math.hypot(dx, dy));
-        mega.drones.push({
-          id: mega.nextDroneId++, x, y,
-          vx: (dx / dist) * spd, vy: (dy / dist) * spd,
-          turnRate: 0, trail: [{ x, y }],
-        });
-        if (mega.nextDroneId > 99) mega.nextDroneId = 1;
-        mega.lastSpawnMs = mega.simNow;
-      }
-
-      function launchSwarm() {
-        let added = 0;
-        while (mega.drones.length < MAX_ACTIVE_DRONES) {
-          const ang = rngRange(0, 1) === 0 ? rngRange(18, 50) : rngRange(130, 162);
-          const r = rngRange(94, 102);
-          spawnDroneAt(Math.cos(ang * DEG2RAD) * r, Math.sin(ang * DEG2RAD) * r, 16, 22);
-          added++;
-        }
-        if (added > 0) {
-          logEvent(`[SWARM] Hostile wave surge (+${added} crossing drones)`, 'warn');
-          setNarrator(`<strong>Swarm Surge (+${added} Drones):</strong> Watch Uno&rsquo;s Threat Prioritizer rank every target by Time-to-Impact + slew cost and lock the highest threat without jitter.`, 'warn');
+        if (best.frames >= 2 && Math.abs(turretDeg - cmdDeg) <= FIRE_TOL_DEG && Math.hypot(px, py) <= FIRE_MAX_RANGE && !cdActive) {
+          cdActive = true;
+          lastFireMs = now;
+          if (!chargeActive) {
+            chargeActive = true;
+            chargeFireMs = now + LASER_CHARGE_MS;
+            chargeDeg = turretDeg;
+          }
         }
       }
 
       function fireLaser(fireDeg) {
-        mega.shots++;
-        if (mega.mode === MODE_AUTO_LEAD) mega.leadShots++;
-        else if (mega.mode === MODE_AUTO_NOLEAD) mega.noleadShots++;
-
         const ux = Math.cos(fireDeg * DEG2RAD), uy = Math.sin(fireDeg * DEG2RAD);
+        if (phase === 'nolead') stats.noShots++;
+        else if (phase === 'lead') stats.ldShots++;
+
         let hitIdx = -1, hitProj = 1e9;
-        for (let i = 0; i < mega.drones.length; i++) {
-          const d = mega.drones[i];
+        for (let i = 0; i < drones.length; i++) {
+          const d = drones[i];
           const proj = d.x * ux + d.y * uy;
-          if (proj >= 0 && proj <= RADAR_R_OUT) {
-            if (Math.abs(d.x * uy - d.y * ux) <= HIT_RADIUS && proj < hitProj) {
-              hitProj = proj; hitIdx = i;
-            }
+          if (proj >= 0 && proj <= RADAR_R_OUT && Math.abs(d.x * uy - d.y * ux) <= HIT_RADIUS && proj < hitProj) {
+            hitProj = proj; hitIdx = i;
           }
         }
-        const beamLen = hitIdx >= 0 ? hitProj : 104;
-        mega.laserEndX = ux * beamLen; mega.laserEndY = uy * beamLen;
-        mega.laserOffMs = mega.simNow + LASER_VIS_MS;
-        if (mega.mode === MODE_MANUAL) { uno.ledLaser = true; uno.laserOffMs = mega.simNow + LASER_LATCH_MS; }
+        const len = hitIdx >= 0 ? hitProj : 104;
+        laserEndX = ux * len; laserEndY = uy * len;
+        laserOffMs = simNow + LASER_VIS_MS;
 
         if (hitIdx >= 0) {
-          const d = mega.drones[hitIdx];
-          mega.explosions.push({ x: d.x, y: d.y, startMs: mega.simNow });
-          spawnBurst(d.x, d.y);
-          addCallout(d.x, d.y + 8, 'NEUTRALIZED +100', '#4ade80');
-          mega.drones.splice(hitIdx, 1);
-          mega.hits++;
-          if (mega.mode === MODE_AUTO_LEAD) mega.leadHits++;
-          else if (mega.mode === MODE_AUTO_NOLEAD) mega.noleadHits++;
-          mega.score += 100;
+          const d = drones[hitIdx];
+          if (phase === 'nolead') { stats.noHits++; stats.noStopped++; }
+          else if (phase === 'lead') { stats.ldHits++; stats.ldStopped++; }
+          explosions.push({ x: d.x, y: d.y, startMs: simNow });
+          for (let i = 0; i < 14; i++) {
+            const a = Math.random() * Math.PI * 2, sp = 14 + Math.random() * 44;
+            particles.push({ x: d.x, y: d.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.55, maxLife: 0.55, color: i % 2 === 0 ? '#facc15' : '#fb923c' });
+          }
+          callouts.push({ x: d.x, y: d.y + 9, text: 'DIRECT HIT!', color: '#4ade80', life: 1.0 });
+          drones.splice(hitIdx, 1);
           chirpHit();
-          logEvent(`[FIRE] HIT #${d.id} | Score=${mega.score} (1 kHz chirp)`, 'ok');
-          setNarrator(`<strong>Target #${d.id} Neutralized:</strong> Lead interception hit dead-center — buzzer D6 chirped <code>1 kHz (50 ms)</code>. Total hits: <strong>${mega.hits}/${mega.shots}</strong>.`, 'ok');
         } else {
-          addCallout(ux * 70, uy * 70, mega.mode === MODE_AUTO_NOLEAD ? 'LAG MISS' : 'MISS', '#facc15');
-          logEvent(`[FIRE] MISS${mega.mode === MODE_AUTO_NOLEAD ? ' (naive aim lagged behind drone)' : ''}`, 'warn');
-          if (mega.mode === MODE_AUTO_NOLEAD) {
-            setNarrator('<strong>Shot Missed (Lag Error):</strong> Because prediction is OFF, the drone moved out of the beam during the 450 ms capacitor charge.', 'warn');
-          }
+          callouts.push({ x: ux * 68, y: uy * 68, text: predictionOn ? 'MISS' : 'MISSED — TARGET MOVED', color: '#facc15', life: 1.0 });
         }
+        updateStoryUI();
       }
 
-      function reportBenchmark() {
-        mega.benchmarkReported = true;
-        const lAcc = mega.leadShots > 0 ? Math.floor((mega.leadHits * 100) / mega.leadShots) : 0;
-        const nAcc = mega.noleadShots > 0 ? Math.floor((mega.noleadHits * 100) / mega.noleadShots) : 0;
-        logEvent(`[BENCHMARK] AUTO-LEAD: ${lAcc}% (${mega.leadHits}/${mega.leadShots}) vs AUTO-NOLEAD: ${nAcc}% (${mega.noleadHits}/${mega.noleadShots})`, 'ok');
-        setNarrator(`<strong>A/B Benchmark Complete:</strong> Smart <strong>AUTO-LEAD scored ${lAcc}%</strong> vs Naive <strong>AUTO-NOLEAD at ${nAcc}%</strong> using the exact same turret &amp; 450 ms charge delay.`, 'ok');
-      }
+      function stepSim() {
+        if (phase === 'start' || phase === 'intermission' || phase === 'finale') return;
+        const dt = SIM_TICK_MS * 0.001;
+        prevTurretDeg = turretDeg;
 
-      function jumpToAct(actNum) {
-        unlockAudio();
-        mega.gameState = STATE_PLAYING;
-        mega.chargeActive = false;
-        mega.drones = [];
-        mega.explosions = [];
-        mega.baseHp = BASE_HP_INIT;
-        mega.autoDemoMode = true;
-
-        if (actNum === 4) {
-          uartCut = true;
-          mega.mode = MODE_AUTO_LEAD;
-          configureWave(1);
-          spawnDrone(true);
-          logEvent('[WIRE] Act IV: Mega D18/D19 severed — waiting 1000 ms for failsafe', 'err');
-          setNarrator('<strong>Act IV — Simulating Wire Cut:</strong> Telemetry stopped. Watch Uno trigger its hardware failsafe in 1.0 s (Servo &rarr; 90&deg;, Laser OFF, OLED red).', 'err');
-        } else {
-          uartCut = false;
-          if (actNum === 1) {
-            configureWave(1);
-            spawnDrone(true);
-          } else if (actNum === 2) {
-            configureWave(2);
-            mega.turretDeg = 148;
-            mega.prevTurretDeg = 148;
-            spawnDrone(true);
-          } else if (actNum === 3) {
-            configureWave(3);
-            spawnDrone(true);
-            spawnDrone(false);
-          }
-        }
-        syncUi();
-      }
-
-      function resetAll() {
-        rngState = 0x1234abcd >>> 0;
-        uartCut = false;
-        resetUno();
-        particles.length = 0; callouts.length = 0;
-        Object.assign(mega, {
-          gameState: STATE_PLAYING, stateEnterMs: mega.simNow, lastSpawnMs: mega.simNow,
-          waveClearMs: 0, waveClearing: false, autoDemoMode: true, mode: MODE_AUTO_LEAD,
-          baseHp: BASE_HP_INIT, score: 0, shots: 0, hits: 0,
-          leadShots: 0, leadHits: 0, noleadShots: 0, noleadHits: 0,
-          benchmarkReported: false, radarNoiseEnabled: false, nextDroneId: 1,
-          turretDeg: 90, prevTurretDeg: 90, cmdDeg: 90, predX: 0, predY: 90,
-          lockId: -1, laserOffMs: 0, chargeActive: false, hubFlashOffMs: 0,
-          txCount: 0, rxCount: 0, haveCmd: false, lastRxMs: 0, crcErr: 0,
-          drones: [], explosions: [], logs: [],
-        });
-        configureWave(1);
-        logEvent('=== HELIOS READY: ATmega2560 <-> ATmega328P (38400 CRC-8) ===', 'ok');
-        spawnDrone(true);
-        syncUi();
-      }
-
-      function triggerPacketPulse(tx, rx) {
-        if (tx) {
-          const d = document.getElementById('dotTx');
-          d.classList.remove('go'); void d.offsetWidth; d.classList.add('go');
-        }
-        if (rx) {
-          const d = document.getElementById('dotRx');
-          d.classList.remove('go'); void d.offsetWidth; d.classList.add('go');
-        }
-      }
-
-      function stepTick(dtMs) {
-        const now = mega.simNow;
-        const dt = clamp(dtMs * 0.001, DT_MIN_S, DT_MAX_S);
-        serviceFailsafe(now);
-
-        if (mega.gameState === STATE_GAMEOVER) {
-          if (now - mega.stateEnterMs >= GAMEOVER_RESTART_MS) resetAll();
-          return;
-        }
-
-        mega.prevTurretDeg = mega.turretDeg;
-        const maxStep = effectiveSlew() * dt;
-        mega.turretDeg = clamp(mega.turretDeg + clamp(mega.cmdDeg - mega.turretDeg, -maxStep, maxStep), 0, 180);
-
-        for (const d of mega.drones) {
-          if (d.turnRate !== 0) {
-            const a = d.turnRate * dt, c = Math.cos(a), s = Math.sin(a);
-            const nvx = d.vx * c - d.vy * s, nvy = d.vx * s + d.vy * c;
-            d.vx = nvx; d.vy = nvy;
-          }
-          d.x += d.vx * dt; d.y += d.vy * dt;
+        // Move drones
+        for (const d of drones) {
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
           d.trail.push({ x: d.x, y: d.y });
-          if (d.trail.length > 14) d.trail.shift();
+          if (d.trail.length > 16) d.trail.shift();
         }
 
-        if (mega.chargeActive && now >= mega.chargeFireMs) {
-          mega.chargeActive = false;
-          fireLaser(mega.chargeDeg);
+        // Fire after 450 ms capacitor charge
+        if (chargeActive && simNow >= chargeFireMs) {
+          chargeActive = false;
+          fireLaser(chargeDeg);
         }
 
-        for (let i = mega.drones.length - 1; i >= 0; i--) {
-          const d = mega.drones[i];
-          const r = Math.hypot(d.x, d.y);
-          if (r <= BREACH_RADIUS || (d.y <= 2 && Math.abs(d.x) <= 35)) {
-            mega.drones.splice(i, 1);
-            if (mega.baseHp > 0) mega.baseHp--;
-            mega.hubFlashOffMs = now + HUB_FLASH_MS;
-            const fl = document.getElementById('breachFlash');
-            fl.classList.add('active'); setTimeout(() => fl.classList.remove('active'), 240);
-            addCallout(0, 14, 'BASE BREACH', '#ef4444');
-            logEvent(`[ALERT] Base shield hit | Remaining: ${mega.baseHp}/5`, 'err');
-          } else if (r > RADAR_R_OUT + 2 || d.y < 0) {
-            mega.drones.splice(i, 1);
+        // Check drone exit / breach
+        for (let i = drones.length - 1; i >= 0; i--) {
+          const d = drones[i];
+          const escaped = (phase === 'nolead' || phase === 'lead')
+            ? (Math.abs(d.x) > 62)
+            : (Math.hypot(d.x, d.y) > RADAR_R_OUT + 2 || d.y < 0);
+          if (escaped) {
+            if (phase === 'nolead' || phase === 'lead') {
+              callouts.push({ x: clamp(d.x, -50, 50), y: d.y + 6, text: 'ESCAPED!', color: '#f87171', life: 1.0 });
+            }
+            drones.splice(i, 1);
+          } else if (phase === 'free' && Math.hypot(d.x, d.y) <= 8) {
+            drones.splice(i, 1);
+            if (baseHp > 0) baseHp--;
+            if (baseHp === 0) baseHp = 5;
+            updateStoryUI();
           }
         }
 
-        if (mega.baseHp <= 0) {
-          if (!mega.benchmarkReported && (mega.leadShots > 0 || mega.noleadShots > 0)) reportBenchmark();
-          mega.chargeActive = false; mega.gameState = STATE_GAMEOVER; mega.stateEnterMs = now;
-          logEvent('[GAMEOVER] Shields down — auto-restarting in 3 s', 'err');
+        // Scripted phase progression
+        if ((phase === 'nolead' || phase === 'lead') && drones.length === 0 && !chargeActive) {
+          if (scriptPauseUntil === 0) {
+            scriptPauseUntil = simNow + 650;
+          } else if (simNow >= scriptPauseUntil) {
+            scriptPauseUntil = 0;
+            scriptIdx++;
+            if (scriptIdx < SCRIPTED_DRONES.length) {
+              spawnScriptedDrone(scriptIdx);
+              updateStoryUI();
+            } else if (phase === 'nolead') {
+              phase = 'intermission';
+              const pct = stats.noShots > 0 ? Math.round((stats.noHits * 100) / stats.noShots) : 0;
+              document.getElementById('imStopped').textContent = `${stats.noStopped} / 3`;
+              document.getElementById('imShots').textContent = `${pct}%`;
+              document.getElementById('imShotsSub').textContent = `${stats.noHits} of ${stats.noShots} shots hit`;
+              showOverlay('ovIntermission');
+              updateStoryUI();
+            } else {
+              phase = 'finale';
+              const noPct = stats.noShots > 0 ? Math.round((stats.noHits * 100) / stats.noShots) : 0;
+              const ldPct = stats.ldShots > 0 ? Math.round((stats.ldHits * 100) / stats.ldShots) : 0;
+              document.getElementById('finNoPct').textContent = `${noPct}%`;
+              document.getElementById('finNoSub').textContent = `${stats.noStopped} / 3 drones stopped`;
+              document.getElementById('finLdPct').textContent = `${ldPct}%`;
+              document.getElementById('finLdSub').textContent = `${stats.ldStopped} / 3 drones stopped`;
+              showOverlay('ovFinale');
+              updateStoryUI();
+            }
+          }
           return;
         }
 
-        if (mega.waveSpawned < mega.waveTotal && mega.drones.length < mega.waveMaxConcurrent && (now - mega.lastSpawnMs) >= mega.waveSpawnIntervalMs) {
-          spawnDrone();
-        } else if (mega.waveSpawned >= mega.waveTotal && mega.drones.length === 0) {
-          if (!mega.waveClearing) {
-            mega.waveClearing = true; mega.waveClearMs = now; mega.score += 250;
-            if (mega.wave === 2 && mega.autoDemoMode && !mega.benchmarkReported && (mega.leadShots > 0 || mega.noleadShots > 0)) {
-              reportBenchmark();
-            }
-          } else if (now - mega.waveClearMs >= WAVE_CLEAR_MS) {
-            configureWave(mega.wave + 1);
-            spawnDrone(); syncUi();
-          }
+        updateTrackerAndSolve(simNow);
+
+        // Step turret toward cmdDeg
+        if (!manualMode) {
+          const maxStep = slewDps * dt;
+          turretDeg = clamp(turretDeg + clamp(cmdDeg - turretDeg, -maxStep, maxStep), 0, 180);
         }
 
-        let tx = `T,${Math.floor(now) & 0xffff},${clampi(mega.turretDeg * 10, 0, 1800)},${effectiveSlew()},${mega.mode},${mega.drones.length}`;
-        for (const d of mega.drones) {
-          let nx = Math.round(d.x), ny = Math.round(d.y);
-          if (mega.radarNoiseEnabled) {
-            nx += rngRange(-RADAR_NOISE_AMP, RADAR_NOISE_AMP);
-            ny += rngRange(-RADAR_NOISE_AMP, RADAR_NOISE_AMP);
-          }
-          tx += `,${d.id},${clampi(nx, -105, 105)},${clampi(ny, 0, 105)}`;
-        }
-        const txFrame = `$${tx}*${crc8Hex(tx)}\n`;
-        mega.lastTxFrame = txFrame.trim(); mega.txCount++;
-
-        if (uartCut) { txPulseRem = 0; rxPulseRem = 0; return; }
-
-        txPulseRem = 4;
-        const rxFrame = unoProcess(txFrame, now);
-        if (rxFrame) {
-          rxPulseRem = 3;
-          triggerPacketPulse(true, true);
-          mega.lastRxFrame = rxFrame.trim();
-          const body = rxFrame.slice(1, -1);
-          const star = body.lastIndexOf('*');
-          const p = body.slice(0, star).split(',');
-          mega.cmdDeg = clamp(parseInt(p[1], 10) * 0.1, 0, 180);
-          mega.predX = clampi(parseInt(p[2], 10), -105, 105);
-          mega.predY = clampi(parseInt(p[3], 10), 0, 105);
-          mega.lockId = parseInt(p[4], 10);
-          const fire = parseInt(p[5], 10);
-          mega.rxCount++; mega.haveCmd = true; mega.lastRxMs = now;
-          if (mega.gameState === STATE_PLAYING && fire === 1 && !mega.chargeActive) {
-            mega.chargeActive = true;
-            mega.chargeFireMs = now + LASER_CHARGE_MS;
-            mega.chargeDeg = mega.turretDeg;
-          }
+        // Keep free play lively
+        if (phase === 'free' && drones.length === 0) {
+          spawnCustomDrone(Math.random() < 0.5 ? -66 : 66, 54 + Math.random() * 28);
+          updateStoryUI();
         }
       }
 
-      // ==================== FLAT INSTRUMENT RADAR RENDERER ====================
-      const rCanvas = document.getElementById('radarCanvas');
-      const rCtx = rCanvas.getContext('2d');
+      // ==================== 60 FPS RADAR RENDERER ====================
+      const canvas = document.getElementById('radarCanvas');
+      const ctx = canvas.getContext('2d');
       const RW = 760, RH = 470, CX = 380, CY = 422, RS = 3.55;
-
       const w2s = (wx, wy) => [CX + wx * RS, CY - wy * RS];
       const s2w = (sx, sy) => [(sx - CX) / RS, (CY - sy) / RS];
 
       function drawRadar(subDtS, realDtS) {
-        rCtx.fillStyle = '#06090d';
-        rCtx.fillRect(0, 0, RW, RH);
+        ctx.fillStyle = '#06090d';
+        ctx.fillRect(0, 0, RW, RH);
 
-        // Rotating sweep wedge (flat uniform tint, no gradient)
-        sweepAngle = (sweepAngle + realDtS * 0.9) % Math.PI;
+        // Subtle sweep
+        sweepAngle = (sweepAngle + realDtS * 0.85) % Math.PI;
         const sa = Math.PI + sweepAngle;
-        rCtx.save();
-        rCtx.beginPath();
-        rCtx.arc(CX, CY, RADAR_R_OUT * RS, Math.PI, 0, false);
-        rCtx.lineTo(CX, CY);
-        rCtx.closePath();
-        rCtx.clip();
-        rCtx.fillStyle = 'rgba(14, 165, 233, 0.06)';
-        rCtx.beginPath();
-        rCtx.moveTo(CX, CY);
-        rCtx.arc(CX, CY, RADAR_R_OUT * RS, sa - 0.24, sa, false);
-        rCtx.closePath();
-        rCtx.fill();
-        rCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-        rCtx.lineWidth = 1.25;
-        rCtx.beginPath();
-        rCtx.moveTo(CX, CY);
-        rCtx.lineTo(CX + Math.cos(sa) * RADAR_R_OUT * RS, CY + Math.sin(sa) * RADAR_R_OUT * RS);
-        rCtx.stroke();
-        rCtx.restore();
+        ctx.save();
+        ctx.beginPath(); ctx.arc(CX, CY, RADAR_R_OUT * RS, Math.PI, 0, false); ctx.lineTo(CX, CY); ctx.closePath(); ctx.clip();
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.05)';
+        ctx.beginPath(); ctx.moveTo(CX, CY); ctx.arc(CX, CY, RADAR_R_OUT * RS, sa - 0.22, sa, false); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)'; ctx.lineWidth = 1.25;
+        ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(CX + Math.cos(sa) * RADAR_R_OUT * RS, CY + Math.sin(sa) * RADAR_R_OUT * RS); ctx.stroke();
+        ctx.restore();
 
-        // Sector spokes (30/60/90/120/150)
-        rCtx.strokeStyle = '#14261c';
-        rCtx.lineWidth = 1;
+        // Sector spokes
+        ctx.strokeStyle = '#14261c'; ctx.lineWidth = 1;
         [30, 60, 90, 120, 150].forEach(deg => {
           const [ex, ey] = w2s(Math.cos(deg * DEG2RAD) * RADAR_R_OUT, Math.sin(deg * DEG2RAD) * RADAR_R_OUT);
-          rCtx.beginPath(); rCtx.moveTo(CX, CY); rCtx.lineTo(ex, ey); rCtx.stroke();
-          const [lx, ly] = w2s(Math.cos(deg * DEG2RAD) * (RADAR_R_OUT + 6), Math.sin(deg * DEG2RAD) * (RADAR_R_OUT + 6));
-          rCtx.font = 'bold 11px monospace';
-          rCtx.fillStyle = '#64748b';
-          rCtx.textAlign = 'center';
-          rCtx.fillText(`${deg}°`, lx, ly + 4);
+          ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(ex, ey); ctx.stroke();
         });
-        rCtx.textAlign = 'left';
 
         // Range arcs
         [35, 70, 105].forEach((r, idx) => {
-          rCtx.strokeStyle = idx === 2 ? '#16a34a' : '#183825';
-          rCtx.lineWidth = idx === 2 ? 1.75 : 1;
-          rCtx.beginPath();
-          rCtx.arc(CX, CY, r * RS, Math.PI, 0, false);
-          rCtx.stroke();
+          ctx.strokeStyle = idx === 2 ? '#16a34a' : '#183825';
+          ctx.lineWidth = idx === 2 ? 1.75 : 1;
+          ctx.beginPath(); ctx.arc(CX, CY, r * RS, Math.PI, 0, false); ctx.stroke();
         });
-        rCtx.strokeStyle = '#16a34a';
-        rCtx.lineWidth = 1.5;
-        rCtx.beginPath();
-        rCtx.moveTo(CX - RADAR_R_OUT * RS, CY);
-        rCtx.lineTo(CX + RADAR_R_OUT * RS, CY);
-        rCtx.stroke();
+        ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(CX - RADAR_R_OUT * RS, CY); ctx.lineTo(CX + RADAR_R_OUT * RS, CY); ctx.stroke();
 
-        // Clean geometric legend (zero Unicode symbols)
-        rCtx.font = 'bold 11px monospace';
-        rCtx.fillStyle = '#ef4444'; rCtx.fillRect(18, 18, 8, 8);
-        rCtx.fillStyle = '#cbd5e1'; rCtx.fillText('HOSTILE DRONE', 32, 26);
-
-        rCtx.strokeStyle = '#22c55e'; rCtx.lineWidth = 1.75;
-        rCtx.beginPath(); rCtx.moveTo(18, 39); rCtx.lineTo(26, 39); rCtx.moveTo(22, 35); rCtx.lineTo(22, 43); rCtx.stroke();
-        rCtx.fillStyle = '#cbd5e1'; rCtx.fillText('PREDICTED LEAD', 32, 43);
-
-        rCtx.strokeStyle = '#eab308'; rCtx.lineWidth = 1.5;
-        rCtx.strokeRect(18, 52, 8, 8);
-        rCtx.fillStyle = '#cbd5e1'; rCtx.fillText('LOCK BRACKET', 32, 60);
-
-        if (mega.radarNoiseEnabled) {
-          rCtx.fillStyle = '#facc15';
-          rCtx.textAlign = 'right';
-          rCtx.fillText('RADAR NOISE +/-2u | EVASIVE TARGETS', RW - 18, 26);
-          rCtx.textAlign = 'left';
+        // Clean geometric legend
+        ctx.font = 'bold 11px monospace';
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(18, 18, 8, 8);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillText('HOSTILE DRONE', 32, 26);
+        if (predictionOn) {
+          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.75;
+          ctx.beginPath(); ctx.moveTo(18, 39); ctx.lineTo(26, 39); ctx.moveTo(22, 35); ctx.lineTo(22, 43); ctx.stroke();
+          ctx.fillStyle = '#cbd5e1'; ctx.fillText('PREDICTED INTERCEPT', 32, 43);
         }
 
-        // Turret angle interpolation
+        // Turret ray / laser
         const alpha = clamp(subDtS / (SIM_TICK_MS * 0.001), 0, 1);
-        const visDeg = mega.prevTurretDeg + (mega.turretDeg - mega.prevTurretDeg) * alpha;
-        const laserOn = mega.laserOffMs > mega.simNow;
+        const visDeg = manualMode ? turretDeg : (prevTurretDeg + (turretDeg - prevTurretDeg) * alpha);
+        const laserActive = laserOffMs > simNow;
 
-        // Beam / Charge / Sightline
-        if (laserOn) {
-          const [lx, ly] = w2s(mega.laserEndX, mega.laserEndY);
-          rCtx.strokeStyle = '#ef4444'; rCtx.lineWidth = 5;
-          rCtx.beginPath(); rCtx.moveTo(CX, CY); rCtx.lineTo(lx, ly); rCtx.stroke();
-          rCtx.strokeStyle = '#ffffff'; rCtx.lineWidth = 2;
-          rCtx.beginPath(); rCtx.moveTo(CX, CY); rCtx.lineTo(lx, ly); rCtx.stroke();
-        } else if (mega.chargeActive) {
-          const pct = clamp(1 - (mega.chargeFireMs - mega.simNow) / LASER_CHARGE_MS, 0, 1);
-          const [bx, by] = w2s(Math.cos(mega.chargeDeg * DEG2RAD) * (24 + pct * 12), Math.sin(mega.chargeDeg * DEG2RAD) * (24 + pct * 12));
-          rCtx.strokeStyle = '#eab308'; rCtx.lineWidth = 3.5;
-          rCtx.beginPath(); rCtx.moveTo(CX, CY); rCtx.lineTo(bx, by); rCtx.stroke();
-          const [sx, sy] = w2s(Math.cos(mega.chargeDeg * DEG2RAD) * 105, Math.sin(mega.chargeDeg * DEG2RAD) * 105);
-          rCtx.save(); rCtx.setLineDash([4, 6]); rCtx.strokeStyle = 'rgba(234, 179, 8, 0.4)'; rCtx.lineWidth = 1.25;
-          rCtx.beginPath(); rCtx.moveTo(bx, by); rCtx.lineTo(sx, sy); rCtx.stroke(); rCtx.restore();
+        if (laserActive) {
+          const [lx, ly] = w2s(laserEndX, laserEndY);
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(lx, ly); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(lx, ly); ctx.stroke();
+        } else if (chargeActive) {
+          const pct = clamp(1 - (chargeFireMs - simNow) / LASER_CHARGE_MS, 0, 1);
+          const [bx, by] = w2s(Math.cos(chargeDeg * DEG2RAD) * (24 + pct * 12), Math.sin(chargeDeg * DEG2RAD) * (24 + pct * 12));
+          ctx.strokeStyle = '#eab308'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(bx, by); ctx.stroke();
+          const [sx, sy] = w2s(Math.cos(chargeDeg * DEG2RAD) * 105, Math.sin(chargeDeg * DEG2RAD) * 105);
+          ctx.save(); ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(234,179,8,0.45)'; ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(sx, sy); ctx.stroke(); ctx.restore();
         } else {
           const [bx, by] = w2s(Math.cos(visDeg * DEG2RAD) * 24, Math.sin(visDeg * DEG2RAD) * 24);
-          rCtx.strokeStyle = uno.failsafeActive ? '#ef4444' : '#0ea5e9';
-          rCtx.lineWidth = 3;
-          rCtx.beginPath(); rCtx.moveTo(CX, CY); rCtx.lineTo(bx, by); rCtx.stroke();
+          ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(bx, by); ctx.stroke();
         }
 
-        // Predicted lead vector + [+] crosshair
-        if (mega.lockId >= 0 && mega.mode !== MODE_MANUAL) {
-          const [px, py] = w2s(mega.predX, mega.predY);
-          const ld = mega.drones.find(d => d.id === mega.lockId);
+        // Prediction crosshair & dashed line
+        if (lockId >= 0 && !manualMode && predictionOn) {
+          const [px, py] = w2s(predX, predY);
+          const ld = drones.find(d => d.id === lockId);
           if (ld) {
             const [lx, ly] = w2s(ld.x + ld.vx * subDtS, ld.y + ld.vy * subDtS);
-            if (Math.hypot(px - lx, py - ly) >= 12) {
-              rCtx.save();
-              rCtx.strokeStyle = '#22c55e'; rCtx.lineWidth = 1.75; rCtx.setLineDash([5, 5]);
-              rCtx.beginPath(); rCtx.moveTo(lx, ly); rCtx.lineTo(px, py); rCtx.stroke();
-              rCtx.restore();
-            }
+            ctx.save(); ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(px, py); ctx.stroke(); ctx.restore();
           }
-          rCtx.strokeStyle = '#22c55e'; rCtx.lineWidth = 2;
-          rCtx.beginPath();
-          rCtx.moveTo(px - 9, py); rCtx.lineTo(px + 9, py);
-          rCtx.moveTo(px, py - 9); rCtx.lineTo(px, py + 9);
-          rCtx.stroke();
-          rCtx.font = 'bold 10.5px monospace';
-          rCtx.fillStyle = '#4ade80';
-          rCtx.fillText(mega.mode === MODE_AUTO_LEAD ? 'PREDICT' : 'RAW POS', px + 12, py + 3);
+          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(px - 10, py); ctx.lineTo(px + 10, py); ctx.moveTo(px, py - 10); ctx.lineTo(px, py + 10); ctx.stroke();
+          ctx.font = 'bold 11px monospace'; ctx.fillStyle = '#4ade80';
+          ctx.fillText('AIM HERE', px + 13, py + 4);
         }
 
-        // Drones + trails + brackets
-        for (const d of mega.drones) {
+        // Drones
+        for (const d of drones) {
           if (d.trail.length > 1) {
-            rCtx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
-            rCtx.lineWidth = 1.5;
-            rCtx.beginPath();
-            d.trail.forEach((pt, idx) => {
-              const [tx, ty] = w2s(pt.x, pt.y);
-              if (idx === 0) rCtx.moveTo(tx, ty); else rCtx.lineTo(tx, ty);
-            });
-            rCtx.stroke();
+            ctx.strokeStyle = 'rgba(239,68,68,0.35)'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            d.trail.forEach((pt, idx) => { const [tx, ty] = w2s(pt.x, pt.y); if (idx === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty); });
+            ctx.stroke();
           }
           const [sx, sy] = w2s(d.x + d.vx * subDtS, d.y + d.vy * subDtS);
-          rCtx.fillStyle = '#ef4444';
-          rCtx.fillRect(sx - 5.5, sy - 5.5, 11, 11);
-          rCtx.fillStyle = '#fde047';
-          rCtx.fillRect(sx - 2, sy - 2, 4, 4);
-
-          if (d.id === mega.lockId) {
-            const h = 14, arm = 6;
-            rCtx.strokeStyle = '#eab308'; rCtx.lineWidth = 2;
-            rCtx.beginPath();
-            rCtx.moveTo(sx - h, sy - h + arm); rCtx.lineTo(sx - h, sy - h); rCtx.lineTo(sx - h + arm, sy - h);
-            rCtx.moveTo(sx + h - arm, sy - h); rCtx.lineTo(sx + h, sy - h); rCtx.lineTo(sx + h, sy - h + arm);
-            rCtx.moveTo(sx - h, sy + h - arm); rCtx.lineTo(sx - h, sy + h); rCtx.lineTo(sx - h + arm, sy + h);
-            rCtx.moveTo(sx + h - arm, sy + h); rCtx.lineTo(sx + h, sy + h); rCtx.lineTo(sx + h, sy + h - arm);
-            rCtx.stroke();
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(sx - 6, sy - 6, 12, 12);
+          ctx.fillStyle = '#fde047'; ctx.fillRect(sx - 2, sy - 2, 4, 4);
+          if (d.id === lockId && !manualMode) {
+            const h = 15, arm = 6;
+            ctx.strokeStyle = '#eab308'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(sx - h, sy - h + arm); ctx.lineTo(sx - h, sy - h); ctx.lineTo(sx - h + arm, sy - h);
+            ctx.moveTo(sx + h - arm, sy - h); ctx.lineTo(sx + h, sy - h); ctx.lineTo(sx + h, sy - h + arm);
+            ctx.moveTo(sx - h, sy + h - arm); ctx.lineTo(sx - h, sy + h); ctx.lineTo(sx - h + arm, sy + h);
+            ctx.moveTo(sx + h - arm, sy + h); ctx.lineTo(sx + h, sy + h); ctx.lineTo(sx + h, sy + h - arm);
+            ctx.stroke();
           }
-          rCtx.font = 'bold 10.5px monospace';
-          rCtx.fillStyle = '#fca5a5';
-          rCtx.fillText(`#${d.id}`, sx + 10, sy - 10);
         }
 
-        // Explosions & particles
-        for (let i = mega.explosions.length - 1; i >= 0; i--) {
-          const e = mega.explosions[i];
-          const age = mega.simNow - e.startMs;
-          if (age >= EXPLOSION_VIS_MS) { mega.explosions.splice(i, 1); continue; }
+        // Explosions & sparks
+        for (let i = explosions.length - 1; i >= 0; i--) {
+          const e = explosions[i];
+          const age = simNow - e.startMs;
+          if (age >= EXPLOSION_VIS_MS) { explosions.splice(i, 1); continue; }
           const t = age / EXPLOSION_VIS_MS;
           const [ex, ey] = w2s(e.x, e.y);
-          rCtx.strokeStyle = `rgba(251, 146, 60, ${1 - t})`; rCtx.lineWidth = 2.5;
-          rCtx.beginPath(); rCtx.arc(ex, ey, 11 + t * 30, 0, Math.PI * 2); rCtx.stroke();
-          rCtx.strokeStyle = `rgba(250, 204, 21, ${1 - t})`; rCtx.lineWidth = 1.75;
-          rCtx.beginPath(); rCtx.arc(ex, ey, 5 + t * 16, 0, Math.PI * 2); rCtx.stroke();
+          ctx.strokeStyle = `rgba(251,146,60,${1 - t})`; ctx.lineWidth = 2.75;
+          ctx.beginPath(); ctx.arc(ex, ey, 12 + t * 34, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = `rgba(250,204,21,${1 - t})`; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(ex, ey, 6 + t * 18, 0, Math.PI * 2); ctx.stroke();
         }
         for (let i = particles.length - 1; i >= 0; i--) {
-          const pt = particles[i];
-          pt.x += pt.vx * realDtS; pt.y += pt.vy * realDtS; pt.life -= realDtS;
-          if (pt.life <= 0) { particles.splice(i, 1); continue; }
-          const [px, py] = w2s(pt.x, pt.y);
-          rCtx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
-          rCtx.fillStyle = pt.color;
-          rCtx.fillRect(px - 2, py - 2, 4, 4);
+          const p = particles[i];
+          p.x += p.vx * realDtS; p.y += p.vy * realDtS; p.life -= realDtS;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          const [px, py] = w2s(p.x, p.y);
+          ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+          ctx.fillStyle = p.color; ctx.fillRect(px - 2, py - 2, 4, 4);
         }
-        rCtx.globalAlpha = 1;
+        ctx.globalAlpha = 1;
 
+        // Floating callouts
         for (let i = callouts.length - 1; i >= 0; i--) {
           const c = callouts[i];
-          c.y += 14 * realDtS; c.life -= realDtS * 0.9;
+          c.y += 14 * realDtS; c.life -= realDtS * 0.85;
           if (c.life <= 0) { callouts.splice(i, 1); continue; }
           const [cx, cy] = w2s(c.x, c.y);
-          rCtx.globalAlpha = clamp(c.life, 0, 1);
-          rCtx.font = 'bold 12px monospace';
-          rCtx.textAlign = 'center';
-          rCtx.fillStyle = c.color;
-          rCtx.fillText(c.text, cx, cy);
+          ctx.globalAlpha = clamp(c.life, 0, 1);
+          ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+          ctx.fillStyle = c.color; ctx.fillText(c.text, cx, cy);
         }
-        rCtx.globalAlpha = 1; rCtx.textAlign = 'left';
+        ctx.globalAlpha = 1; ctx.textAlign = 'left';
 
         // Turret hub
-        const alertHub = mega.hubFlashOffMs > mega.simNow || uno.failsafeActive;
-        rCtx.fillStyle = alertHub ? '#ef4444' : '#0ea5e9';
-        rCtx.beginPath(); rCtx.arc(CX, CY, 10, Math.PI, 0, false); rCtx.fill();
-        rCtx.fillStyle = '#06090d';
-        rCtx.beginPath(); rCtx.arc(CX, CY, 4.5, Math.PI, 0, false); rCtx.fill();
+        ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(CX, CY, 11, Math.PI, 0, false); ctx.fill();
+        ctx.fillStyle = '#06090d'; ctx.beginPath(); ctx.arc(CX, CY, 5, Math.PI, 0, false); ctx.fill();
 
-        // Cursor in AUTO mode
-        if (mega.cursorActive && mega.mode !== MODE_MANUAL) {
-          const [cx, cy] = w2s(mega.cursorX, mega.cursorY);
-          rCtx.strokeStyle = '#38bdf8'; rCtx.lineWidth = 1.25;
-          rCtx.beginPath();
-          rCtx.moveTo(cx - 8, cy); rCtx.lineTo(cx + 8, cy);
-          rCtx.moveTo(cx, cy - 8); rCtx.lineTo(cx, cy + 8);
-          rCtx.stroke();
+        // Free-play cursor
+        if (phase === 'free' && cursorActive && !manualMode) {
+          const [cx, cy] = w2s(cursorX, cursorY);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy); ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8); ctx.stroke();
         }
 
-        // Bottom angle strip
-        rCtx.font = 'bold 11px monospace';
-        rCtx.fillStyle = '#8b9bb0';
-        rCtx.fillText(`ANG ${String(Math.round(visDeg)).padStart(3, '0')}°  |  CMD ${String(Math.round(mega.cmdDeg)).padStart(3, '0')}°  |  SLEW ${effectiveSlew()} DEG/S  |  SCORE ${mega.score}`, 18, RH - 16);
-
-        if (uno.failsafeActive) {
-          rCtx.fillStyle = '#2b1111';
-          rCtx.fillRect(CX - 165, 110, 330, 56);
-          rCtx.strokeStyle = '#ef4444'; rCtx.lineWidth = 2; rCtx.strokeRect(CX - 165, 110, 330, 56);
-          rCtx.fillStyle = '#fff'; rCtx.font = 'bold 16px monospace'; rCtx.textAlign = 'center';
-          rCtx.fillText('SAFE: UART LINK LOST', CX, 134);
-          rCtx.fillStyle = '#fca5a5'; rCtx.font = '11.5px monospace';
-          rCtx.fillText('SERVO PARKED 90° | LASER DISARMED', CX, 154);
-          rCtx.textAlign = 'left';
-        }
-
-        if (mega.gameState === STATE_GAMEOVER) {
-          rCtx.fillStyle = '#0b0f15';
-          rCtx.fillRect(CX - 170, 140, 340, 138);
-          rCtx.strokeStyle = '#ef4444'; rCtx.lineWidth = 2; rCtx.strokeRect(CX - 170, 140, 340, 138);
-          rCtx.fillStyle = '#ef4444'; rCtx.fillRect(CX - 168, 142, 336, 36);
-          rCtx.fillStyle = '#fff'; rCtx.font = 'bold 18px monospace'; rCtx.textAlign = 'center';
-          rCtx.fillText('BASE SHIELD BREACHED', CX, 166);
-          rCtx.font = 'bold 14px monospace';
-          rCtx.fillText(`FINAL SCORE: ${mega.score}`, CX, 210);
-          const rem = Math.max(1, Math.ceil((GAMEOVER_RESTART_MS - (mega.simNow - mega.stateEnterMs)) / 1000));
-          rCtx.fillStyle = '#facc15'; rCtx.font = '12px monospace';
-          rCtx.fillText(`AUTO-RESTARTING IN ${rem}s`, CX, 246);
-          rCtx.textAlign = 'left';
-        }
-      }
-
-      // ==================== SIGNAL LAB RENDERER ====================
-      const lCanvas = document.getElementById('labCanvas');
-      const lCtx = lCanvas.getContext('2d');
-
-      function pushLab(laserOn) {
-        labBuf.shift();
-        labBuf.push({
-          d0: txPulseRem > 0 ? (txPulseRem % 2 === 0 ? 1 : 0) : 0,
-          d1: rxPulseRem > 0 ? (rxPulseRem % 2 === 1 ? 1 : 0) : 0,
-          d2: laserOn ? 1 : 0
-        });
-        if (txPulseRem > 0) txPulseRem--;
-        if (rxPulseRem > 0) rxPulseRem--;
-      }
-
-      function drawLab(laserOn) {
-        const W = lCanvas.width, H = lCanvas.height;
-        lCtx.fillStyle = '#06090d'; lCtx.fillRect(0, 0, W, H);
-        lCtx.strokeStyle = '#131b26'; lCtx.lineWidth = 1;
-        for (let x = 0; x < W; x += 30) { lCtx.beginPath(); lCtx.moveTo(x, 0); lCtx.lineTo(x, H); lCtx.stroke(); }
-        for (let y = 0; y < H; y += 26) { lCtx.beginPath(); lCtx.moveTo(0, y); lCtx.lineTo(W, y); lCtx.stroke(); }
-
-        const pwmUs = 1000 + (uno.servoDeg / 180) * 1000;
-        const duty = clamp((pwmUs / 20000) * 5.2, 0.14, 0.56);
-        lCtx.font = 'bold 11px monospace'; lCtx.fillStyle = '#eab308';
-        lCtx.fillText(`SCOPE Ch1: Uno ~9 (${Math.round(pwmUs)} us)`, 12, 16);
-        lCtx.strokeStyle = '#eab308'; lCtx.lineWidth = 1.75; lCtx.beginPath();
-        for (let px = 0; px <= 265; px += 2) {
-          const y = (((px + scopePhase) % 104) / 104) < duty ? 40 : 108;
-          if (px === 0) lCtx.moveTo(12 + px, y); else lCtx.lineTo(12 + px, y);
-        }
-        lCtx.stroke();
-        lCtx.fillStyle = '#64748b'; lCtx.fillText('50 Hz PWM | 5 V', 12, 125);
-
-        lCtx.strokeStyle = '#232d3b'; lCtx.beginPath(); lCtx.moveTo(294, 8); lCtx.lineTo(294, H - 8); lCtx.stroke();
-        lCtx.fillStyle = '#8b9bb0'; lCtx.fillText('LOGIC ANALYZER (UART + LASER)', 310, 16);
-
-        const chans = [
-          { key: 'd0', lbl: 'D0 TX1', col: '#eab308', yb: 46, yh: 30 },
-          { key: 'd1', lbl: 'D1 RX1', col: '#fb923c', yb: 82, yh: 66 },
-          { key: 'd2', lbl: 'D2 LSR', col: '#38bdf8', yb: 118, yh: 102 },
-        ];
-        chans.forEach(ch => {
-          lCtx.fillStyle = ch.col; lCtx.font = 'bold 10px monospace'; lCtx.fillText(ch.lbl, 310, ch.yb - 4);
-          lCtx.strokeStyle = ch.col; lCtx.lineWidth = 1.5; lCtx.beginPath();
-          const sx = 354, step = (W - sx - 12) / (MAX_LAB - 1);
-          for (let i = 0; i < MAX_LAB; i++) {
-            const x = sx + i * step, y = labBuf[i][ch.key] ? ch.yh : ch.yb;
-            if (i === 0) lCtx.moveTo(x, y);
-            else {
-              const py = labBuf[i - 1][ch.key] ? ch.yh : ch.yb;
-              if (py !== y) lCtx.lineTo(x, py);
-              lCtx.lineTo(x, y);
-            }
-          }
-          lCtx.stroke();
-        });
-      }
-
-      // ==================== UI SYNC ====================
-      const elOled = [0,1,2,3,4,5,6,7].map(i => document.getElementById('oled' + i));
-      const elOledBox = document.getElementById('oledBox');
-      const elHpSegs = Array.from(document.getElementById('hpBlocks').children);
-
-      function updatePanels() {
-        const laserOn = uno.ledLaser && uno.laserOffMs > mega.simNow;
-        if (!laserOn) uno.ledLaser = false;
-        const buzzOn = buzzFlashUntil > mega.simNow;
-
-        elOledBox.classList.toggle('failsafe', uno.failsafeActive);
-        document.getElementById('unoNodeCard').classList.toggle('dead', uno.failsafeActive);
-        document.getElementById('wireTx').classList.toggle('cut', uartCut);
-        document.getElementById('wireRx').classList.toggle('cut', uartCut);
-
-        elOled[0].textContent = 'HELIOS FIRE-CTRL';
-        elOled[1].textContent = uno.failsafeActive ? 'SAFE: LINK LOST'
-          : uno.lastMode === MODE_AUTO_LEAD ? 'MODE: AUTO-LEAD'
-          : uno.lastMode === MODE_AUTO_NOLEAD ? 'MODE: AUTO-NOLEAD' : 'MODE: MANUAL';
-        elOled[2].textContent = uno.failsafeActive ? `LINK:LOST CRC:${uno.crcErr}`
-          : `LINK:${uno.havePacket ? 'OK  ' : 'WAIT'} CRC:${uno.crcErr}`;
-        elOled[3].textContent = uno.lastLockId >= 0
-          ? `LOCK: ID ${String(uno.lastLockId).padStart(2, '0')}  FR:${uno.lastLockFrames}`
-          : 'LOCK: ID --  FR:0';
-        elOled[4].textContent = `ANG: ${String(Math.round(uno.lastTurretDeg)).padStart(3, '0')} -> CMD: ${String(Math.round(uno.lastCmdDeg)).padStart(3, '0')}`;
-        const leadStr = (uno.lastLeadDeg >= 0 ? '+' : '') + String(uno.lastLeadDeg);
-        elOled[5].textContent = `LEAD:${leadStr.padStart(4, ' ')}D FIRE:${(laserOn || uno.lastFireFlag) ? 'YES' : 'NO '}`;
-        elOled[6].textContent = 'FREE RAM: 816B';
-        elOled[7].textContent = 'D9:SERVO D7:LK D8:LS';
-
-        const shownServo = uno.failsafeActive ? 90 : mega.turretDeg;
-        document.getElementById('servoHorn').setAttribute('transform', `translate(105 88) rotate(${(90 - shownServo).toFixed(1)})`);
-        const cr = uno.servoDeg * DEG2RAD;
-        document.getElementById('servoCmdLine').setAttribute('x2', (105 + Math.cos(cr) * 72).toFixed(1));
-        document.getElementById('servoCmdLine').setAttribute('y2', (88 - Math.sin(cr) * 72).toFixed(1));
-        document.getElementById('servoAngTxt').textContent = `${shownServo.toFixed(1)}° (D9)`;
-        document.getElementById('servoPwm').textContent = `${Math.round(1000 + (uno.servoDeg / 180) * 1000)} µs / 50 Hz`;
-
-        document.getElementById('ledLock').style.background = uno.ledLock ? '#eab308' : '#3a3214';
-        document.getElementById('ledLaser').style.background = laserOn ? '#ef4444' : '#3b1616';
-        document.getElementById('ledBuzz').style.background = buzzOn ? '#0ea5e9' : '#142233';
-        document.getElementById('buzzLbl').textContent = buzzOn ? '1.0 KHZ' : 'BUZZ D6';
-
-        const hpState = mega.baseHp <= 1 ? 'crit' : mega.baseHp <= 3 ? 'warn' : '';
-        elHpSegs.forEach((seg, i) => {
-          seg.className = 'hp-seg' + (i < mega.baseHp ? (hpState ? ' ' + hpState : '') : ' off');
-        });
-        document.getElementById('hpLabel').textContent = `${mega.baseHp} / 5`;
-        document.getElementById('hpLabel').style.color = mega.baseHp <= 1 ? '#f87171' : mega.baseHp <= 3 ? '#facc15' : '#4ade80';
-
+        // Charge bar sync
         const chgFill = document.getElementById('chgFill');
-        const chgLbl = document.getElementById('chgLabel');
-        if (laserOn) {
+        const chgLbl = document.getElementById('chgLbl');
+        if (laserActive) {
           chgFill.style.width = '100%'; chgFill.style.background = '#ef4444'; chgLbl.textContent = 'FIRING'; chgLbl.style.color = '#f87171';
-        } else if (mega.chargeActive) {
-          const pct = Math.round(clamp(1 - (mega.chargeFireMs - mega.simNow) / LASER_CHARGE_MS, 0, 1) * 100);
-          chgFill.style.width = `${pct}%`; chgFill.style.background = '#eab308'; chgLbl.textContent = `CHARGE ${pct}%`; chgLbl.style.color = '#facc15';
-        } else if (uno.failsafeActive) {
-          chgFill.style.width = '0%'; chgLbl.textContent = 'DISARMED'; chgLbl.style.color = '#f87171';
+        } else if (chargeActive) {
+          const pct = Math.round(clamp(1 - (chargeFireMs - simNow) / LASER_CHARGE_MS, 0, 1) * 100);
+          chgFill.style.width = `${pct}%`; chgFill.style.background = '#eab308'; chgLbl.textContent = `CHARGING ${pct}%`; chgLbl.style.color = '#facc15';
         } else {
-          chgFill.style.width = mega.lockId >= 0 ? '25%' : '0%';
-          chgFill.style.background = mega.lockId >= 0 ? '#22c55e' : '#0ea5e9';
-          chgLbl.textContent = mega.lockId >= 0 ? 'LOCKED' : 'SCANNING';
-          chgLbl.style.color = mega.lockId >= 0 ? '#4ade80' : '#38bdf8';
+          chgFill.style.width = lockId >= 0 ? '25%' : '0%';
+          chgFill.style.background = lockId >= 0 ? '#22c55e' : '#0ea5e9';
+          chgLbl.textContent = lockId >= 0 ? 'LOCKED' : 'READY';
+          chgLbl.style.color = lockId >= 0 ? '#4ade80' : '#38bdf8';
         }
-
-        document.getElementById('pktTx').textContent = uartCut ? '(LINK SEVERED — NO TELEMETRY TX)' : mega.lastTxFrame;
-        document.getElementById('pktRx').textContent = uartCut ? '(LINK SEVERED — NO COMMAND RX)' : mega.lastRxFrame;
-        const uChip = document.getElementById('uartStatus');
-        uChip.textContent = uartCut ? 'LINK LOST' : `CRC-8 OK / ${uno.crcErr + mega.crcErr} ERR`;
-        uChip.className = uartCut ? 'tag tag-err mono' : 'tag tag-ok mono';
-
-        const lAcc = mega.leadShots > 0 ? Math.round((mega.leadHits * 100) / mega.leadShots) : null;
-        const nAcc = mega.noleadShots > 0 ? Math.round((mega.noleadHits * 100) / mega.noleadShots) : null;
-        document.getElementById('leadHits').textContent = mega.leadHits;
-        document.getElementById('leadShots').textContent = mega.leadShots;
-        document.getElementById('leadAcc').textContent = lAcc === null ? '--%' : `${lAcc}%`;
-        document.getElementById('leadBar').style.width = `${lAcc || 0}%`;
-        document.getElementById('noleadHits').textContent = mega.noleadHits;
-        document.getElementById('noleadShots').textContent = mega.noleadShots;
-        document.getElementById('noleadAcc').textContent = nAcc === null ? '--%' : `${nAcc}%`;
-        document.getElementById('noleadBar').style.width = `${nAcc || 0}%`;
-
-        elNarratorTag.textContent = `WAVE ${String(mega.wave).padStart(2, '0')}`;
-        return laserOn;
       }
 
-      function syncUi() {
-        const mNames = ['AUTO-LEAD', 'AUTO-NOLEAD', 'MANUAL'];
-        document.getElementById('modeLbl').textContent = mNames[mega.mode];
-        document.getElementById('radarStatusChip').textContent = uno.failsafeActive ? 'SAFE-PARK 90°' : mNames[mega.mode];
+      // Event bindings
+      document.getElementById('btnStartStory').addEventListener('click', startPart1);
+      document.getElementById('btnReplayPart1').addEventListener('click', startPart1);
+      document.getElementById('btnStartPart2').addEventListener('click', startPart2);
+      document.getElementById('btnSkipPart2').addEventListener('click', startPart2);
+      document.getElementById('btnEnterFree').addEventListener('click', startFreePlay);
+      document.getElementById('btnReplayAll').addEventListener('click', startPart1);
+      document.getElementById('btnRestartTop').addEventListener('click', startPart1);
+      document.getElementById('btnFreeReset').addEventListener('click', startPart1);
 
-        const cutBtn = document.getElementById('btnCutLink');
-        cutBtn.classList.toggle('active', uartCut);
-        document.getElementById('cutLbl').textContent = uartCut ? 'Reconnect UART' : 'Cut UART Link';
+      document.getElementById('stepBtn1').addEventListener('click', startPart1);
+      document.getElementById('stepBtn2').addEventListener('click', startPart2);
+      document.getElementById('stepBtn3').addEventListener('click', startFreePlay);
 
-        const activeAct = uartCut ? 4 : mega.wave >= 3 ? 3 : mega.wave === 2 ? 2 : 1;
-        [1,2,3,4].forEach(n => document.getElementById('actBtn' + n).classList.toggle('active', n === activeAct));
-
-        const sb = document.getElementById('statusBadge');
-        if (uno.failsafeActive) { sb.textContent = 'FAILSAFE ACTIVE'; sb.className = 'tag tag-err'; }
-        else if (mega.autoDemoMode) { sb.textContent = 'AUTO-STORY LIVE'; sb.className = 'tag tag-ok'; }
-        else { sb.textContent = 'USER CONTROL'; sb.className = 'tag tag-warn'; }
-      }
-
-      // ==================== BOOTUP & CONTROLS ====================
-      let started = false, paused = false, speedMult = 1.0;
-
-      document.getElementById('btnEngage').addEventListener('click', () => {
-        unlockAudio();
-        const btn = document.getElementById('btnEngage');
-        btn.disabled = true;
-        btn.querySelector('span').textContent = 'Booting Dual-MCU...';
-        const bootBox = document.getElementById('bootBox');
-        const bootText = document.getElementById('bootText');
-        const bootBar = document.getElementById('bootBar');
-        bootBox.style.display = 'block';
-
-        const msgs = [
-          [20, '> SYNCING ATmega2560 (PLANT) / ATmega328P (FIRE-CTRL) @ 38400...'],
-          [55, '> CRC-8/ATM CHECK OK | ZERO-FRAMEBUFFER OLED: 816 B FREE SRAM'],
-          [85, '> SERVO ARMED (1000-2000 us) | ALPHA-BETA TRACKER ONLINE'],
-          [100, '> SECTOR 09 ACTIVE — ENGAGING HOSTILE SWARM']
-        ];
-        msgs.forEach(([pct, txt], i) => {
-          setTimeout(() => { bootBar.style.width = `${pct}%`; bootText.textContent = txt; }, i * 260);
-        });
-        setTimeout(() => {
-          document.getElementById('alertOverlay').classList.add('hidden');
-          started = true;
-          resetAll();
-        }, 1150);
-      });
-
-      document.getElementById('btnJumpStory').addEventListener('click', () => {
-        document.getElementById('alertOverlay').classList.add('hidden');
-        started = true;
-      });
-
-      document.getElementById('btnReplayAlert').addEventListener('click', () => {
-        const btn = document.getElementById('btnEngage');
-        btn.disabled = false;
-        btn.querySelector('span').textContent = 'Engage HELIOS Defense System';
-        document.getElementById('bootBox').style.display = 'none';
-        document.getElementById('bootBar').style.width = '0%';
-        document.getElementById('alertOverlay').classList.remove('hidden');
-      });
-
-      [1,2,3,4].forEach(n => {
-        document.getElementById('actBtn' + n).addEventListener('click', () => jumpToAct(n));
-      });
-
-      document.getElementById('btnMode').addEventListener('click', () => {
-        unlockAudio();
-        mega.autoDemoMode = false;
-        mega.mode = (mega.mode + 1) % 3;
-        mega.chargeActive = false;
-        if (mega.mode === MODE_MANUAL) {
-          mega.cmdDeg = mega.turretDeg;
-          setNarrator('<strong>Manual Control Active:</strong> Move your mouse over the radar to aim the Servo turret, then click to fire.', 'warn');
-        } else if (mega.mode === MODE_AUTO_LEAD) {
-          setNarrator('<strong>Smart AUTO-LEAD Active:</strong> Prediction enabled — aiming ahead of target velocity.', 'ok');
-        } else {
-          setNarrator('<strong>Naive AUTO-NOLEAD Active:</strong> Prediction disabled — watch shots lag behind moving drones.', 'warn');
-        }
-        syncUi();
-      });
-
-      document.getElementById('btnSwarm').addEventListener('click', () => { unlockAudio(); launchSwarm(); });
-      document.getElementById('btnCutLink').addEventListener('click', () => {
-        uartCut = !uartCut;
-        if (uartCut) logEvent('[WIRE] Mega D18/D19 disconnected — waiting 1000 ms for failsafe', 'err');
-        else logEvent('[WIRE] Mega D18/D19 reconnected', 'ok');
-        syncUi();
-      });
       document.getElementById('btnSound').addEventListener('click', () => {
         unlockAudio();
-        soundEnabled = !soundEnabled;
-        document.getElementById('sndLbl').textContent = `Sound: ${soundEnabled ? 'ON' : 'OFF'}`;
-        document.getElementById('sndIcon').innerHTML = `<use href="#${soundEnabled ? 'i-volume-2' : 'i-volume-x'}"/>`;
-      });
-      document.getElementById('btnPause').addEventListener('click', () => {
-        paused = !paused;
-        document.getElementById('pauseLbl').textContent = paused ? 'Resume' : 'Pause';
-        document.getElementById('pauseIcon').innerHTML = `<use href="#${paused ? 'i-play' : 'i-pause'}"/>`;
-      });
-      document.getElementById('potSlider').addEventListener('input', (e) => {
-        mega.slewDps = parseInt(e.target.value, 10);
-        document.getElementById('potReadout').textContent = `${mega.slewDps} °/s`;
-      });
-      document.querySelectorAll('.speed-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          speedMult = parseFloat(btn.dataset.speed);
-          document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', b === btn));
-        });
+        soundOn = !soundOn;
+        document.getElementById('sndLbl').textContent = `Sound: ${soundOn ? 'ON' : 'OFF'}`;
+        document.getElementById('sndIcon').innerHTML = `<use href="#${soundOn ? 'i-volume-2' : 'i-volume-x'}"/>`;
       });
 
-      function evToWorld(ev) {
-        const rect = rCanvas.getBoundingClientRect();
-        return s2w(((ev.clientX - rect.left) / rect.width) * RW, ((ev.clientY - rect.top) / rect.height) * RH);
-      }
-      rCanvas.addEventListener('mousemove', (ev) => {
-        const [wx, wy] = evToWorld(ev);
-        if (wy < 2) { mega.cursorActive = false; return; }
-        if (mega.mode === MODE_MANUAL) {
-          const ang = clamp(Math.atan2(wy, wx) * RAD2DEG, 0, 180);
-          mega.turretDeg = ang; mega.cmdDeg = ang; mega.cursorActive = false;
+      document.getElementById('btnTogglePred').addEventListener('click', () => {
+        predictionOn = !predictionOn;
+        updateStoryUI();
+      });
+      document.getElementById('btnManual').addEventListener('click', () => {
+        manualMode = !manualMode;
+        chargeActive = false;
+        updateStoryUI();
+      });
+      document.getElementById('btnSwarm').addEventListener('click', () => {
+        for (let i = 0; i < 4; i++) {
+          const ang = (i % 2 === 0 ? 22 : 158) + (Math.random() * 14 - 7);
+          spawnCustomDrone(Math.cos(ang * DEG2RAD) * 92, Math.sin(ang * DEG2RAD) * 92);
+        }
+        updateStoryUI();
+      });
+      document.getElementById('speedSlider').addEventListener('input', (e) => {
+        slewDps = parseInt(e.target.value, 10);
+        document.getElementById('speedReadout').textContent = `${slewDps} °/s`;
+      });
+
+      canvas.addEventListener('mousemove', (ev) => {
+        if (phase !== 'free') { cursorActive = false; return; }
+        const r = canvas.getBoundingClientRect();
+        const [wx, wy] = s2w(((ev.clientX - r.left) / r.width) * RW, ((ev.clientY - r.top) / r.height) * RH);
+        if (wy < 4) { cursorActive = false; return; }
+        if (manualMode) {
+          turretDeg = clamp(Math.atan2(wy, wx) * RAD2DEG, 0, 180);
+          cmdDeg = turretDeg;
+          cursorActive = false;
         } else {
-          mega.cursorActive = true;
-          const r = Math.hypot(wx, wy), s = r > 100 ? 100 / r : 1;
-          mega.cursorX = wx * s; mega.cursorY = clamp(wy * s, 12, 100);
+          cursorActive = true;
+          const d = Math.hypot(wx, wy), s = d > 98 ? 98 / d : 1;
+          cursorX = wx * s; cursorY = clamp(wy * s, 14, 98);
         }
       });
-      rCanvas.addEventListener('mouseleave', () => { mega.cursorActive = false; });
-      rCanvas.addEventListener('click', (ev) => {
+      canvas.addEventListener('mouseleave', () => cursorActive = false);
+      canvas.addEventListener('click', (ev) => {
+        if (phase !== 'free') return;
         unlockAudio();
-        const [wx, wy] = evToWorld(ev);
-        if (wy < 2 || mega.gameState !== STATE_PLAYING) return;
-        if (mega.mode === MODE_MANUAL) {
-          if (mega.simNow >= mega.manualFireReadyMs) {
-            mega.manualFireReadyMs = mega.simNow + MANUAL_FIRE_COOLDOWN_MS;
-            fireLaser(mega.turretDeg);
+        const r = canvas.getBoundingClientRect();
+        const [wx, wy] = s2w(((ev.clientX - r.left) / r.width) * RW, ((ev.clientY - r.top) / r.height) * RH);
+        if (wy < 4) return;
+        if (manualMode) {
+          if (simNow >= manualCdUntil) {
+            manualCdUntil = simNow + FIRE_COOLDOWN_MS;
+            fireLaser(turretDeg);
           }
-        } else if (mega.drones.length < MAX_ACTIVE_DRONES) {
-          const r = Math.hypot(wx, wy), s = r > 100 ? 100 / r : 1;
-          spawnDroneAt(wx * s, clamp(wy * s, 12, 100), mega.waveSpeedMin, mega.waveSpeedMax);
-          logEvent(`[USER] Dropped hostile drone at (${Math.round(wx * s)}, ${Math.round(clamp(wy * s, 12, 100))})`, '');
+        } else {
+          const d = Math.hypot(wx, wy), s = d > 96 ? 96 / d : 1;
+          spawnCustomDrone(wx * s, clamp(wy * s, 14, 96));
+          updateStoryUI();
         }
       });
 
-      // ==================== 60 FPS MAIN LOOP ====================
-      let lastWall = performance.now(), tickAcc = 0, labAcc = 0;
-      resetAll();
+      // Main 60 FPS loop
+      let lastWall = performance.now(), acc = 0;
+      updateStoryUI();
 
-      function loop(nowWall) {
+      function frame(nowWall) {
         const realDt = Math.min(0.06, (nowWall - lastWall) * 0.001);
         lastWall = nowWall;
 
-        if (started && !paused) {
-          const scaledMs = realDt * 1000 * speedMult;
-          mega.simNow += scaledMs;
-          tickAcc += scaledMs; labAcc += scaledMs;
-          scopePhase = (scopePhase + scaledMs * 0.09) % 104;
-          while (tickAcc >= SIM_TICK_MS) {
-            tickAcc -= SIM_TICK_MS;
-            stepTick(SIM_TICK_MS);
-          }
-          if (labAcc >= 34) {
-            labAcc -= 34;
-            pushLab(uno.ledLaser && uno.laserOffMs > mega.simNow);
+        if (phase === 'nolead' || phase === 'lead' || phase === 'free') {
+          const ms = realDt * 1000;
+          simNow += ms;
+          acc += ms;
+          while (acc >= SIM_TICK_MS) {
+            acc -= SIM_TICK_MS;
+            stepSim();
           }
         }
 
-        drawRadar(paused ? 0 : tickAcc * 0.001, paused ? 0 : realDt);
-        drawLab(updatePanels());
-        requestAnimationFrame(loop);
+        drawRadar(acc * 0.001, realDt);
+        requestAnimationFrame(frame);
       }
-
-      requestAnimationFrame(loop);
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>
