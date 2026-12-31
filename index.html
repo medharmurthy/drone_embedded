@@ -3,37 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HELIOS — Interactive Story Demo</title>
+  <title>HELIOS — Autonomous Laser Air-Defense Demo</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #090c10;
-      --surface: #10151c;
-      --surface-alt: #141b24;
-      --recessed: #0b0f15;
-      --border: #232d3b;
-      --border-hi: #344357;
-      --text: #e6edf5;
-      --muted: #8b9bb0;
-      --accent: #0ea5e9;
-      --accent-dim: #0c2233;
-      --green: #22c55e;
-      --green-dim: #0d2618;
-      --amber: #eab308;
-      --amber-dim: #2a2109;
-      --red: #ef4444;
-      --red-dim: #2b1111;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      color-scheme: light;
+      --paper: #f6f5f1;
+      --paper-alt: #efece4;
+      --ink: #141517;
+      --body: #2c2f36;
+      --muted: #5a5d66;
+      --rule: #dcd9d0;
+      --rule-strong: #c2beb3;
+      --accent: #d9480f;
+      --accent-dim: #fbece6;
+      --well: #0b0e11;
+      --well-line: #1d2530;
+      --serif: Georgia, "Iowan Old Style", Cambria, "Times New Roman", serif;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--body);
       font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      font-size: 14.5px;
+      line-height: 1.62;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -50,165 +48,195 @@
       stroke-linejoin: round;
     }
     .lucide-sm { width: 13px; height: 13px; }
-    .lucide-lg { width: 18px; height: 18px; }
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    /* ==================== TOP NAVIGATION ==================== */
-    .topbar {
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
+    /* ==================== MASTHEAD ==================== */
+    .masthead {
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
     }
-    .topbar-inner {
-      max-width: 1240px;
+    .masthead-inner {
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 12px 18px;
+      padding: 16px 24px 0;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
     }
     .brand {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      align-items: baseline;
+      gap: 12px;
       text-decoration: none;
-      color: inherit;
+      color: var(--ink);
+      padding-bottom: 14px;
     }
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 4px;
-      background: var(--accent-dim);
-      border: 1px solid var(--accent);
-      display: grid;
-      place-items: center;
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .brand-sub {
       font-family: var(--mono);
-      font-weight: 800;
-      font-size: 13px;
-      color: #38bdf8;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
     }
-    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: 0.03em; }
-    .brand-sub { font-size: 11.5px; color: var(--muted); }
 
     .nav-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 24px;
     }
-    .nav-link, button {
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0 0 14px;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-link:hover { color: var(--ink); }
+    .nav-link.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+    .nav-sound {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-family: var(--sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 4px;
-      border: 1px solid var(--border-hi);
-      background: var(--surface-alt);
-      color: var(--text);
-      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--rule-strong);
+      padding: 5px 10px;
+      margin-bottom: 12px;
       cursor: pointer;
     }
-    .nav-link:hover, button:hover { background: #1c2532; border-color: #4f637f; }
-    .nav-link.active {
-      background: var(--accent-dim);
-      border-color: var(--accent);
-      color: #38bdf8;
-    }
-    .btn-primary {
-      background: var(--accent);
-      border-color: #38bdf8;
-      color: #04121c;
-      font-weight: 700;
-    }
-    .btn-primary:hover { background: #38bdf8; }
-    .btn-green {
-      background: var(--green);
-      border-color: #4ade80;
-      color: #03150a;
-      font-weight: 700;
-    }
-    .btn-green:hover { background: #4ade80; }
-    .btn-lg { padding: 12px 20px; font-size: 13.5px; letter-spacing: 0.02em; }
+    .nav-sound:hover { border-color: var(--ink); background: var(--paper-alt); }
 
-    /* ==================== MAIN LAYOUT ==================== */
+    /* ==================== BUTTONS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+      border-radius: 0;
+    }
+    .btn:hover { background: var(--paper-alt); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover { background: #b93a09; border-color: #b93a09; }
+    .btn-ink {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .btn-ink:hover { background: #2d3036; border-color: #2d3036; }
+    .btn-quiet {
+      border-color: var(--rule-strong);
+      color: var(--body);
+    }
+    .btn-quiet:hover { border-color: var(--ink); color: var(--ink); }
+    .btn-lg { padding: 11px 18px; font-size: 13.5px; }
+
+    /* ==================== ASYMMETRIC EDITORIAL GRID ==================== */
     .wrap {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 18px;
+      padding: 28px 24px 64px;
       display: grid;
-      grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
-      gap: 16px;
+      grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+      gap: 0;
       align-items: start;
     }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 16px;
+    .stage-col {
+      padding-right: 32px;
+      min-width: 0;
+    }
+    .rail-col {
+      padding-left: 32px;
+      border-left: 1px solid var(--rule);
+      min-width: 0;
     }
 
-    /* Phase Banner */
-    .phase-banner {
+    /* Phase Header (ruled, no box) */
+    .phase-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      border-radius: 2px;
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--amber);
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--rule-strong);
     }
-    .phase-banner.lead { border-left-color: var(--green); }
-    .phase-banner.free { border-left-color: var(--accent); }
-    .phase-kicker {
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+    }
+    .kicker-muted { color: var(--muted); }
+    .phase-title {
+      font-family: var(--serif);
+      font-size: clamp(20px, 2.2vw, 25px);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+      margin: 4px 0 0;
+      letter-spacing: -0.015em;
+    }
+    .phase-status {
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: #facc15;
-    }
-    .phase-banner.lead .phase-kicker { color: #4ade80; }
-    .phase-banner.free .phase-kicker { color: #38bdf8; }
-    .phase-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-      margin-top: 2px;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 2px;
-      border: 1px solid var(--border-hi);
-      background: var(--surface-alt);
-      color: var(--text);
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      padding: 3px 8px;
+      border: 1px solid var(--ink);
       white-space: nowrap;
     }
-    .tag-amber { color: #facc15; border-color: #a16207; background: var(--amber-dim); }
-    .tag-green { color: #4ade80; border-color: #15803d; background: var(--green-dim); }
-    .tag-red { color: #fca5a5; border-color: #b91c1c; background: var(--red-dim); }
+    .phase-status.alert {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
 
-    /* Radar Container + Clean Story Overlays */
+    /* Dark Instrument Well: Radar Canvas */
     .radar-stage {
       position: relative;
-      border: 1px solid var(--border-hi);
-      border-radius: 2px;
-      background: #06090d;
+      border: 1px solid var(--ink);
+      background: var(--well);
       overflow: hidden;
     }
     #radarCanvas {
@@ -219,322 +247,369 @@
       user-select: none;
     }
 
+    /* Left-Aligned Editorial Overlays */
     .stage-overlay {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(7, 10, 14, 0.94);
+      justify-content: flex-start;
+      padding: 28px 34px;
+      background: var(--paper);
       z-index: 10;
     }
     .stage-overlay.hidden { display: none; }
 
-    .overlay-box {
-      max-width: 520px;
+    .overlay-sheet {
+      max-width: 540px;
       width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border-hi);
-      border-top: 3px solid var(--red);
-      border-radius: 4px;
-      padding: 26px;
-      text-align: center;
+      border-top: 3px solid var(--accent);
+      padding-top: 18px;
+      text-align: left;
     }
-    .overlay-box.amber { border-top-color: var(--amber); }
-    .overlay-box.green { border-top-color: var(--green); }
+    .overlay-sheet.ink-rule { border-top-color: var(--ink); }
 
-    .overlay-badge {
+    .overlay-kicker {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 2px;
-      border: 1px solid var(--red);
-      background: var(--red-dim);
-      color: #fca5a5;
+      letter-spacing: 0.09em;
+      color: var(--accent);
     }
-    .overlay-box.amber .overlay-badge { border-color: var(--amber); background: var(--amber-dim); color: #facc15; }
-    .overlay-box.green .overlay-badge { border-color: var(--green); background: var(--green-dim); color: #4ade80; }
+    .overlay-sheet.ink-rule .overlay-kicker { color: var(--ink); }
 
     .overlay-title {
-      margin: 14px 0 8px;
-      font-size: clamp(22px, 3vw, 28px);
-      line-height: 1.15;
+      font-family: var(--serif);
+      margin: 10px 0 12px;
+      font-size: clamp(24px, 3vw, 33px);
+      line-height: 1.14;
       font-weight: 700;
-      color: #fff;
+      letter-spacing: -0.02em;
+      color: var(--ink);
     }
     .overlay-text {
-      margin: 0 0 18px;
-      font-size: 14px;
-      line-height: 1.55;
-      color: #c3cfde;
+      margin: 0 0 20px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--body);
+      max-width: 52ch;
     }
     .overlay-actions {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
+      align-items: center;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 18px;
     }
 
-    .compare-row {
+    /* Overlay Ruled Comparison Columns */
+    .compare-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 14px 0 6px;
-      text-align: left;
+      gap: 0;
+      margin: 16px 0 4px;
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
     }
-    .compare-tile {
-      background: var(--recessed);
-      border: 1px solid var(--border-hi);
-      border-top: 2px solid var(--amber);
-      border-radius: 2px;
-      padding: 12px;
+    .compare-cell {
+      padding: 12px 16px 12px 0;
     }
-    .compare-tile.good { border-top-color: var(--green); }
-    .compare-tile .ct-lbl {
+    .compare-cell + .compare-cell {
+      padding-left: 18px;
+      padding-right: 0;
+      border-left: 1px solid var(--rule);
+    }
+    .ct-lbl {
       font-family: var(--mono);
       font-size: 10.5px;
-      color: var(--muted);
       text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
     }
-    .compare-tile .ct-val {
-      font-family: var(--mono);
-      font-size: 28px;
+    .ct-val {
+      font-family: var(--serif);
+      font-size: 32px;
       font-weight: 700;
-      color: #facc15;
-      margin: 2px 0;
+      line-height: 1.1;
+      color: var(--ink);
+      margin: 4px 0 2px;
     }
-    .compare-tile.good .ct-val { color: #4ade80; }
-    .compare-tile .ct-sub { font-size: 12px; color: #cbd5e1; }
+    .compare-cell.accent .ct-val { color: var(--accent); }
+    .ct-sub { font-size: 12.5px; color: var(--muted); }
 
-    /* Compact Under-Radar Meters */
-    .meters-row {
+    /* Under-Radar Ruled Meter Strip */
+    .meters-strip {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
     }
-    .meter-box {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 8px 10px;
+    .meter-cell {
+      padding: 12px 18px 12px 0;
+    }
+    .meter-cell + .meter-cell {
+      padding-left: 18px;
+      padding-right: 0;
+      border-left: 1px solid var(--rule);
     }
     .meter-head {
       display: flex;
       justify-content: space-between;
+      align-items: baseline;
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
-    .hp-blocks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-    .hp-seg { height: 10px; border-radius: 2px; background: var(--green); }
-    .hp-seg.warn { background: var(--amber); }
-    .hp-seg.crit { background: var(--red); }
-    .hp-seg.off { background: #141c27; border: 1px solid var(--border); }
-    .chg-track {
-      height: 10px;
-      background: #141c27;
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-    .chg-fill { height: 100%; width: 0%; background: var(--accent); }
+    .meter-head strong { color: var(--ink); font-weight: 700; }
+    .hp-blocks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .hp-seg { height: 6px; background: var(--ink); }
+    .hp-seg.accent { background: var(--accent); }
+    .hp-seg.off { background: var(--rule); }
+    .chg-track { height: 6px; background: var(--rule); overflow: hidden; }
+    .chg-fill { height: 100%; width: 0%; background: var(--ink); }
 
-    /* ==================== RIGHT STORY SIDEBAR ==================== */
-    .sidebar {
+    .stage-caption {
+      margin-top: 10px;
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
     }
+
+    /* ==================== RIGHT EDITORIAL RAIL ==================== */
+    .rail-section {
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .rail-section:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .rail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+
+    /* 01-03 Ruled Story Index */
     .step-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
     }
     .step-item {
       width: 100%;
-      justify-content: flex-start;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
       text-align: left;
-      padding: 10px 12px;
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      gap: 10px;
+      padding: 10px 8px 10px 10px;
+      background: transparent;
+      border: 0;
+      border-left: 2px solid transparent;
+      border-bottom: 1px solid var(--rule);
+      color: var(--body);
+      cursor: pointer;
     }
+    .step-item:last-child { border-bottom: 0; }
+    .step-item:hover { background: var(--paper-alt); }
     .step-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 2px;
-      border: 1px solid var(--border-hi);
-      display: grid;
-      place-items: center;
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      flex-shrink: 0;
+      min-width: 22px;
     }
     .step-meta { display: flex; flex-direction: column; gap: 1px; }
-    .step-meta strong { font-size: 13px; color: var(--text); }
-    .step-meta span { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+    .step-meta strong { font-size: 13.5px; color: var(--ink); font-weight: 600; }
+    .step-meta span { font-size: 12px; color: var(--muted); }
 
-    .step-item.active-amber { background: var(--amber-dim); border-color: var(--amber); }
-    .step-item.active-amber .step-num { border-color: var(--amber); color: #facc15; }
-    .step-item.active-green { background: var(--green-dim); border-color: var(--green); }
-    .step-item.active-green .step-num { border-color: var(--green); color: #4ade80; }
-    .step-item.active-blue { background: var(--accent-dim); border-color: var(--accent); }
-    .step-item.active-blue .step-num { border-color: var(--accent); color: #38bdf8; }
-    .step-item.done .step-num { background: var(--green-dim); border-color: var(--green); color: #4ade80; }
-
-    .sb-head {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .step-item.active-lead,
+    .step-item.active-nolead,
+    .step-item.active-free {
+      border-left-color: var(--accent);
+      background: var(--accent-dim);
     }
+    .step-item.active-lead .step-num,
+    .step-item.active-nolead .step-num,
+    .step-item.active-free .step-num { color: var(--accent); }
+    .step-item.done .step-num { color: var(--ink); }
 
-    .score-box {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 10px 12px;
-    }
-    .score-box + .score-box { margin-top: 8px; }
+    /* Typographic Accuracy Comparison */
+    .score-row { padding: 8px 0 12px; }
+    .score-row + .score-row { border-top: 1px solid var(--rule); padding-top: 12px; }
     .score-top {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      font-size: 12.5px;
-      margin-bottom: 4px;
-    }
-    .score-pct { font-family: var(--mono); font-size: 18px; font-weight: 700; }
-    .score-detail { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-    .bar-bg {
-      height: 8px;
-      background: #141c27;
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-    .bar-fill { height: 100%; width: 0%; transition: width 0.25s ease; }
-
-    .story-copy {
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: #c3cfde;
-      margin: 0;
-    }
-    .story-copy strong { color: #fff; }
-
-    .action-stack {
-      display: flex;
-      flex-direction: column;
       gap: 8px;
-      margin-top: 12px;
     }
-    .free-controls {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+    .score-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .score-pct {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
     }
-    .free-controls.show { display: flex; }
-    .free-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .slider-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 7px 10px;
-      font-size: 12px;
+    .score-pct.accent { color: var(--accent); }
+    .score-detail {
+      font-family: var(--mono);
+      font-size: 11px;
       color: var(--muted);
+      margin-top: 4px;
     }
-    .slider-line input { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .bar-bg { height: 4px; background: var(--rule); margin-top: 8px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: var(--ink); transition: width 0.25s ease; }
+    .bar-fill.accent { background: var(--accent); }
 
-    .tech-promo {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      text-decoration: none;
-      background: var(--recessed);
-      border: 1px solid var(--border-hi);
-      border-left: 3px solid var(--accent);
-      border-radius: 2px;
-      padding: 12px;
-      color: var(--text);
-    }
-    .tech-promo:hover { background: var(--surface-alt); border-color: var(--accent); }
-    .tech-promo strong { display: block; font-size: 13px; color: #fff; }
-    .tech-promo span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-
-    /* Virtual KY-023 Control Stick Widget */
+    /* Dark-Bezel KY-023 Control Stick Widget */
     .joy-layout {
       display: grid;
       grid-template-columns: 108px minmax(0, 1fr);
-      gap: 12px;
+      gap: 14px;
       align-items: center;
     }
     .joy-pad {
       width: 108px;
       height: 108px;
-      background: var(--recessed);
-      border: 1px solid var(--border-hi);
-      border-radius: 4px;
+      background: var(--well);
+      border: 1px solid var(--ink);
       touch-action: none;
       cursor: grab;
       user-select: none;
       display: block;
     }
     .joy-pad.dragging { cursor: grabbing; border-color: var(--accent); }
-    .joy-stats {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
+    .joy-stats { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .joy-kv {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       font-family: var(--mono);
       font-size: 11px;
       color: var(--muted);
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 4px 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--rule);
     }
-    .joy-kv strong { color: var(--text); }
-    .joy-note { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .joy-kv strong { color: var(--ink); font-weight: 700; }
+    .joy-note { font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+    .joy-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .joy-tag.accent { color: var(--accent); }
 
-    @media (max-width: 960px) {
-      .wrap { grid-template-columns: 1fr; }
+    /* Narrative & Free Play Controls */
+    .story-copy {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.62;
+      color: var(--body);
     }
-    @media (max-width: 560px) {
-      .compare-row, .meters-row { grid-template-columns: 1fr; }
-      .overlay-box { padding: 18px; }
+    .story-copy strong { color: var(--ink); }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .free-controls {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+    }
+    .free-controls.show { display: flex; }
+    .free-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .slider-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--rule);
+    }
+    .slider-line input { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .slider-line strong { color: var(--ink); min-width: 52px; text-align: right; }
+
+    /* Editorial Cross-Link */
+    .tech-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+      padding-top: 2px;
+    }
+    .tech-link:hover .tl-title { color: var(--accent); }
+    .tl-title { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--ink); }
+    .tl-sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Colophon */
+    footer {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 24px 36px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+    footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule-strong); }
+    footer a:hover { border-bottom-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; padding-top: 20px; }
+      .stage-col { padding-right: 0; padding-bottom: 28px; }
+      .rail-col { padding-left: 0; padding-top: 24px; border-left: 0; border-top: 1px solid var(--rule); }
+    }
+    @media (max-width: 600px) {
+      .masthead-inner, .wrap, footer { padding-left: 16px; padding-right: 16px; }
+      .compare-grid, .meters-strip { grid-template-columns: 1fr; }
+      .compare-cell + .compare-cell, .meter-cell + .meter-cell {
+        padding-left: 0;
+        border-left: 0;
+        border-top: 1px solid var(--rule);
+      }
+      .stage-overlay { padding: 20px; }
     }
   </style>
 </head>
@@ -547,56 +622,39 @@
     <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
     <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
-    <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
-    <symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></symbol>
     <symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
     <symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol>
-    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
-    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
   </svg>
 
-  <!-- Clean Top Navigation -->
-  <nav class="topbar">
-    <div class="topbar-inner">
+  <!-- Clean Editorial Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
       <a class="brand" href="index.html">
-        <div class="brand-mark">H8</div>
-        <div>
-          <div class="brand-name">HELIOS</div>
-          <div class="brand-sub">Autonomous Laser Air-Defense Demo</div>
-        </div>
+        <span class="brand-name">HELIOS</span>
+        <span class="brand-sub">Dual-AVR Fire-Control</span>
       </a>
-      <div class="nav-group">
-        <a class="nav-link active" href="index.html">
-          <svg class="lucide lucide-sm"><use href="#i-play"/></svg>
-          <span>Live Story Demo</span>
-        </a>
-        <a class="nav-link" href="technical.html">
-          <svg class="lucide lucide-sm"><use href="#i-cpu"/></svg>
-          <span>Technical Deep Dive</span>
-        </a>
-        <a class="nav-link" href="https://ewsim.io/projects/156" target="_blank" rel="noopener">
-          <span>EWsim Circuit</span>
-          <svg class="lucide lucide-sm"><use href="#i-external-link"/></svg>
-        </a>
-        <button id="btnSound">
+      <nav class="nav-group" aria-label="Primary">
+        <a class="nav-link active" href="index.html">Story Demo</a>
+        <a class="nav-link" href="technical.html">Technical</a>
+        <a class="nav-link" href="https://ewsim.io/projects/156" target="_blank" rel="noopener">EWsim Circuit</a>
+        <button id="btnSound" class="nav-sound" type="button">
           <svg class="lucide lucide-sm" id="sndIcon"><use href="#i-volume-2"/></svg>
           <span id="sndLbl">Sound: ON</span>
         </button>
-      </div>
+      </nav>
     </div>
-  </nav>
+  </header>
 
-  <!-- Main Uncluttered Hero Workspace -->
+  <!-- Asymmetric Editorial Layout -->
   <main class="wrap">
-    <!-- LEFT: Big Tactical Radar Stage -->
-    <section class="card">
-      <div id="phaseBanner" class="phase-banner">
+    <!-- LEFT: Radar Stage & Overlays -->
+    <section class="stage-col">
+      <div class="phase-head">
         <div>
-          <div id="phaseKicker" class="phase-kicker">LEVEL-5 AIRSPACE ALERT</div>
-          <div id="phaseTitle" class="phase-title">3 hostile crossing drones detected</div>
+          <div id="phaseKicker" class="kicker">Level-5 Airspace Alert</div>
+          <h1 id="phaseTitle" class="phase-title">3 hostile crossing drones detected</h1>
         </div>
-        <span id="droneCounter" class="tag tag-red mono">READY</span>
+        <span id="droneCounter" class="phase-status alert">Ready</span>
       </div>
 
       <div class="radar-stage">
@@ -604,60 +662,57 @@
 
         <!-- Overlay 0: Dramatic Opening Alert -->
         <div id="ovStart" class="stage-overlay">
-          <div class="overlay-box">
-            <div class="overlay-badge">
+          <div class="overlay-sheet">
+            <div class="overlay-kicker">
               <svg class="lucide lucide-sm"><use href="#i-shield-alert"/></svg>
               <span>Level-5 National Security Threat</span>
             </div>
-            <h1 class="overlay-title">Hostile drones approaching Sector 09</h1>
+            <h2 class="overlay-title">Hostile drones approaching Sector 09</h2>
             <p class="overlay-text">
-              Three fast drones are about to cross our base.
+              Three fast drones are about to cross our airspace.
               First, watch a standard turret fire with <strong>no prediction</strong>.
-              Then turn on <strong>HELIOS prediction</strong> and watch it face the exact same attack.
+              Then enable <strong>HELIOS prediction</strong> and watch it face the exact same attack.
             </p>
             <div class="overlay-actions">
-              <button id="btnStartStory" class="btn-primary btn-lg">
+              <button id="btnStartStory" class="btn btn-accent btn-lg" type="button">
                 <svg class="lucide"><use href="#i-crosshair"/></svg>
                 <span>Start Demo: Without Prediction</span>
               </button>
-              <a href="technical.html" class="nav-link btn-lg">
-                <span>Technical Page</span>
-                <svg class="lucide lucide-sm"><use href="#i-arrow-right"/></svg>
-              </a>
+              <a href="technical.html" class="btn btn-quiet btn-lg">Read Technical Page</a>
             </div>
           </div>
         </div>
 
         <!-- Overlay 1: After Part 1 (No Prediction) Finishes -->
         <div id="ovIntermission" class="stage-overlay hidden">
-          <div class="overlay-box amber">
-            <div class="overlay-badge">
+          <div class="overlay-sheet ink-rule">
+            <div class="overlay-kicker">
               <svg class="lucide lucide-sm"><use href="#i-alert-triangle"/></svg>
-              <span>Part 1 Complete — No Prediction</span>
+              <span>Part 1 Complete &mdash; No Prediction</span>
             </div>
             <h2 class="overlay-title">This is what happens with no prediction</h2>
             <p class="overlay-text">
               The turret aimed straight at where each drone <strong>was</strong>.
-              During the 0.45 s laser charge, the fast drones moved out of the beam — so every shot lagged behind and missed.
+              During the 0.45 s laser charge, the fast drones moved out of the beam &mdash; so every shot lagged behind and missed.
             </p>
-            <div class="compare-row">
-              <div class="compare-tile">
+            <div class="compare-grid">
+              <div class="compare-cell">
                 <div class="ct-lbl">Drones Stopped</div>
                 <div id="imStopped" class="ct-val">0 / 3</div>
                 <div class="ct-sub">Without prediction</div>
               </div>
-              <div class="compare-tile">
+              <div class="compare-cell">
                 <div class="ct-lbl">Shots Hit</div>
                 <div id="imShots" class="ct-val">0%</div>
                 <div id="imShotsSub" class="ct-sub">0 of 20 shots</div>
               </div>
             </div>
             <div class="overlay-actions">
-              <button id="btnStartPart2" class="btn-green btn-lg">
+              <button id="btnStartPart2" class="btn btn-accent btn-lg" type="button">
                 <span>Now Watch With HELIOS Prediction</span>
                 <svg class="lucide"><use href="#i-arrow-right"/></svg>
               </button>
-              <button id="btnReplayPart1">
+              <button id="btnReplayPart1" class="btn btn-quiet btn-lg" type="button">
                 <svg class="lucide lucide-sm"><use href="#i-rotate-ccw"/></svg>
                 <span>Replay Part 1</span>
               </button>
@@ -667,37 +722,31 @@
 
         <!-- Overlay 2: Finale Side-by-Side Proof -->
         <div id="ovFinale" class="stage-overlay hidden">
-          <div class="overlay-box green">
-            <div class="overlay-badge">
+          <div class="overlay-sheet">
+            <div class="overlay-kicker">
               <svg class="lucide lucide-sm"><use href="#i-check-circle"/></svg>
-              <span>Side-by-Side Comparison Complete</span>
+              <span>Comparison Complete</span>
             </div>
-            <h2 class="overlay-title">Exact same 3 drones. Completely different result.</h2>
+            <h2 class="overlay-title">Exact same 3 drones. Different result.</h2>
             <p class="overlay-text">
-              By estimating speed and aiming where the drone <strong>will be</strong> when the laser fires, HELIOS intercepts every target on the first shot.
+              By estimating velocity and aiming where the target <strong>will be</strong> when the laser finishes charging, HELIOS intercepts every drone on the first shot.
             </p>
-            <div class="compare-row">
-              <div class="compare-tile">
+            <div class="compare-grid">
+              <div class="compare-cell">
                 <div class="ct-lbl">No Prediction</div>
                 <div id="finNoPct" class="ct-val">0%</div>
                 <div id="finNoSub" class="ct-sub">0 / 3 drones stopped</div>
               </div>
-              <div class="compare-tile good">
+              <div class="compare-cell accent">
                 <div class="ct-lbl">HELIOS Prediction</div>
                 <div id="finLdPct" class="ct-val">100%</div>
                 <div id="finLdSub" class="ct-sub">3 / 3 drones stopped</div>
               </div>
             </div>
             <div class="overlay-actions">
-              <button id="btnEnterFree" class="btn-primary btn-lg">
-                <svg class="lucide"><use href="#i-sliders"/></svg>
-                <span>Try Free Play</span>
-              </button>
-              <a href="technical.html" class="nav-link btn-lg">
-                <span>Technical Deep Dive</span>
-                <svg class="lucide lucide-sm"><use href="#i-arrow-right"/></svg>
-              </a>
-              <button id="btnReplayAll">
+              <button id="btnEnterFree" class="btn btn-accent btn-lg" type="button">Try Free Play</button>
+              <a href="technical.html" class="btn btn-ink btn-lg">Technical Deep Dive</a>
+              <button id="btnReplayAll" class="btn btn-quiet btn-lg" type="button">
                 <svg class="lucide lucide-sm"><use href="#i-rotate-ccw"/></svg>
                 <span>Replay</span>
               </button>
@@ -706,125 +755,124 @@
         </div>
       </div>
 
-      <div class="meters-row">
-        <div class="meter-box">
-          <div class="meter-head"><span>BASE SHIELD</span><span id="hpLbl" style="color:#4ade80;">5 / 5</span></div>
+      <!-- Compact Under-Radar Instrument Strip -->
+      <div class="meters-strip">
+        <div class="meter-cell">
+          <div class="meter-head"><span>Base Shield</span><strong id="hpLbl">5 / 5</strong></div>
           <div class="hp-blocks" id="hpBlocks">
             <div class="hp-seg"></div><div class="hp-seg"></div><div class="hp-seg"></div><div class="hp-seg"></div><div class="hp-seg"></div>
           </div>
         </div>
-        <div class="meter-box">
-          <div class="meter-head"><span>LASER CHARGE (0.45 s)</span><span id="chgLbl" style="color:#38bdf8;">READY</span></div>
+        <div class="meter-cell">
+          <div class="meter-head"><span>Laser Charge (0.45 s)</span><strong id="chgLbl">Ready</strong></div>
           <div class="chg-track"><div id="chgFill" class="chg-fill"></div></div>
         </div>
       </div>
+      <div class="stage-caption">
+        <span>PLANT SIM: ARDUINO MEGA 2560 &middot; FIRE CONTROL: ARDUINO UNO (2 KB SRAM)</span>
+        <span>0.45 S CHARGE &middot; 40 DEG/S SLEW</span>
+      </div>
     </section>
 
-    <!-- RIGHT: Clear Plain-English Story Sidebar -->
-    <aside class="sidebar">
-      <!-- 3-Step Story Tracker -->
-      <section class="card">
-        <div class="sb-head"><span>Story Progress</span><span id="phaseTag" class="mono">STEP 0 / 3</span></div>
+    <!-- RIGHT: Ruled Editorial Sidebar -->
+    <aside class="rail-col">
+      <!-- 01-03 Story Index -->
+      <section class="rail-section">
+        <div class="rail-head"><span>Story Sequence</span><span id="phaseTag">Ready</span></div>
         <div class="step-list">
-          <button class="step-item" id="stepBtn1">
-            <span class="step-num">1</span>
+          <button class="step-item" id="stepBtn1" type="button">
+            <span class="step-num">01</span>
             <span class="step-meta"><strong>Without Prediction</strong><span>Standard turret lags behind</span></span>
           </button>
-          <button class="step-item" id="stepBtn2">
-            <span class="step-num">2</span>
+          <button class="step-item" id="stepBtn2" type="button">
+            <span class="step-num">02</span>
             <span class="step-meta"><strong>With HELIOS Prediction</strong><span>Same 3 drones, aims ahead</span></span>
           </button>
-          <button class="step-item" id="stepBtn3">
-            <span class="step-num">3</span>
-            <span class="step-meta"><strong>Free Play</strong><span>Click to spawn, toggle, test</span></span>
+          <button class="step-item" id="stepBtn3" type="button">
+            <span class="step-num">03</span>
+            <span class="step-meta"><strong>Free Play</strong><span>Click radar, drag stick, test</span></span>
           </button>
         </div>
       </section>
 
-      <!-- Big Clean Comparison Scoreboard -->
-      <section class="card">
-        <div class="sb-head"><span>Accuracy Comparison</span><span class="mono">SAME 3 DRONES</span></div>
-
-        <div class="score-box">
+      <!-- Typographic Accuracy Comparison -->
+      <section class="rail-section">
+        <div class="rail-head"><span>Accuracy</span><span>Same 3 Drones</span></div>
+        <div class="score-row">
           <div class="score-top">
-            <strong style="color:#facc15;">No Prediction</strong>
-            <span id="sbNoPct" class="score-pct" style="color:#facc15;">--</span>
+            <span class="score-name">No Prediction</span>
+            <span id="sbNoPct" class="score-pct">--</span>
           </div>
-          <div id="sbNoDetail" class="score-detail">Stopped: 0 / 3 | Shots: 0 / 0</div>
-          <div class="bar-bg"><div id="sbNoBar" class="bar-fill" style="background:var(--amber);"></div></div>
+          <div id="sbNoDetail" class="score-detail">Stopped: 0 / 3 &middot; Shots: 0 / 0</div>
+          <div class="bar-bg"><div id="sbNoBar" class="bar-fill"></div></div>
         </div>
-
-        <div class="score-box">
+        <div class="score-row">
           <div class="score-top">
-            <strong style="color:#4ade80;">HELIOS Prediction</strong>
-            <span id="sbLdPct" class="score-pct" style="color:#4ade80;">--</span>
+            <span class="score-name">HELIOS Prediction</span>
+            <span id="sbLdPct" class="score-pct accent">--</span>
           </div>
-          <div id="sbLdDetail" class="score-detail">Stopped: 0 / 3 | Shots: 0 / 0</div>
-          <div class="bar-bg"><div id="sbLdBar" class="bar-fill" style="background:var(--green);"></div></div>
+          <div id="sbLdDetail" class="score-detail">Stopped: 0 / 3 &middot; Shots: 0 / 0</div>
+          <div class="bar-bg"><div id="sbLdBar" class="bar-fill accent"></div></div>
         </div>
       </section>
 
-      <!-- Animated & Draggable Virtual KY-023 Control Stick -->
-      <section class="card">
-        <div class="sb-head">
+      <!-- Dark-Bezel KY-023 Control Stick Widget -->
+      <section class="rail-section">
+        <div class="rail-head">
           <span>Control Stick (KY-023)</span>
-          <span id="joyTag" class="tag mono">STANDBY</span>
+          <span id="joyTag" class="joy-tag">Standby</span>
         </div>
         <div class="joy-layout">
           <svg id="joyPad" class="joy-pad" viewBox="0 0 108 108" aria-label="KY-023 Gimbal Control Stick">
-            <rect x="4" y="4" width="100" height="100" rx="2" fill="none" stroke="#1b2430" stroke-width="1" />
-            <circle cx="54" cy="54" r="38" fill="none" stroke="#253244" stroke-width="1.25" stroke-dasharray="3 3" />
-            <line x1="12" y1="54" x2="96" y2="54" stroke="#1e2938" stroke-width="1" />
-            <line x1="54" y1="12" x2="54" y2="96" stroke="#1e2938" stroke-width="1" />
+            <rect x="4" y="4" width="100" height="100" fill="none" stroke="#1d2530" stroke-width="1" />
+            <circle cx="54" cy="54" r="38" fill="none" stroke="#2c3847" stroke-width="1.25" stroke-dasharray="3 3" />
+            <line x1="12" y1="54" x2="96" y2="54" stroke="#1d2530" stroke-width="1" />
+            <line x1="54" y1="12" x2="54" y2="96" stroke="#1d2530" stroke-width="1" />
             <circle id="joyCmdGhost" cx="54" cy="54" r="4" fill="none" stroke="#22c55e" stroke-width="1.25" opacity="0" />
-            <line id="joyShaft" x1="54" y1="54" x2="54" y2="54" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
-            <circle cx="54" cy="54" r="3.5" fill="#1e2938" stroke="#475569" stroke-width="1" />
+            <line id="joyShaft" x1="54" y1="54" x2="54" y2="54" stroke="#d9480f" stroke-width="3" stroke-linecap="round" />
+            <circle cx="54" cy="54" r="3.5" fill="#1d2530" stroke="#475569" stroke-width="1" />
             <g id="joyKnob" transform="translate(54 54)">
-              <circle cx="0" cy="0" r="13" fill="#1c2635" stroke="#38bdf8" stroke-width="1.75" />
-              <circle cx="0" cy="0" r="5" fill="#38bdf8" />
+              <circle cx="0" cy="0" r="13" fill="#161d26" stroke="#d9480f" stroke-width="1.75" />
+              <circle cx="0" cy="0" r="4.5" fill="#d9480f" />
             </g>
           </svg>
           <div class="joy-stats">
-            <div class="joy-kv"><span>TURRET</span><strong id="joyDeg">150&deg;</strong></div>
+            <div class="joy-kv"><span>Turret</span><strong id="joyDeg">150&deg;</strong></div>
             <div class="joy-kv"><span>VRX / VRY</span><strong id="joyAdc">512 / 512</strong></div>
-            <button id="btnJoyFire" style="justify-content:center; padding:6px 8px; font-size:11.5px;">
+            <button id="btnJoyFire" class="btn" type="button" style="padding:6px 10px; font-size:12px;">
               <svg class="lucide lucide-sm"><use href="#i-crosshair"/></svg>
               <span>Fire Laser (SW)</span>
             </button>
-            <div class="joy-note">Follows turret during story; drag stick to aim in Free Play.</div>
+            <div class="joy-note">Mirrors turret in Parts 1&ndash;2; drag in Free Play to aim.</div>
           </div>
         </div>
       </section>
 
-      <!-- Live Plain-English Story Card -->
-      <section class="card">
-        <div class="sb-head"><span>What You Are Seeing</span></div>
+      <!-- Live Plain-English Narrative & Controls -->
+      <section class="rail-section">
+        <div class="rail-head"><span>What You Are Seeing</span></div>
         <p id="storyCopy" class="story-copy">
           Click <strong>Start Demo: Without Prediction</strong> to watch three fast drones cross our airspace while the turret fires without any lead calculation.
         </p>
-        <div class="action-stack" id="storyQuickActions">
-          <button id="btnSkipPart2" style="display:none; justify-content:center;">
-            <span>Skip to Part 2 (Prediction)</span>
+        <div class="action-row" id="storyQuickActions">
+          <button id="btnSkipPart2" class="btn btn-accent" type="button" style="display:none;">
+            <span>Skip to Part 2</span>
             <svg class="lucide lucide-sm"><use href="#i-arrow-right"/></svg>
           </button>
-          <button id="btnRestartTop" style="display:none; justify-content:center;">
+          <button id="btnRestartTop" class="btn btn-quiet" type="button" style="display:none;">
             <svg class="lucide lucide-sm"><use href="#i-rotate-ccw"/></svg>
-            <span>Restart Full Story</span>
+            <span>Restart Story</span>
           </button>
         </div>
 
-        <!-- Shown only in Free Play -->
         <div id="freeControls" class="free-controls">
           <div class="free-btn-row">
-            <button id="btnTogglePred" class="btn-green" style="justify-content:center;">Prediction: ON</button>
-            <button id="btnSwarm" style="justify-content:center;">
-              <svg class="lucide lucide-sm"><use href="#i-zap"/></svg>
-              <span>Swarm 4</span>
-            </button>
+            <button id="btnTogglePred" class="btn btn-accent" type="button">Prediction: ON</button>
+            <button id="btnSwarm" class="btn" type="button">Swarm 4</button>
           </div>
           <div class="free-btn-row">
-            <button id="btnManual" style="justify-content:center;">Manual Aim: OFF</button>
-            <button id="btnFreeReset" style="justify-content:center;">
+            <button id="btnManual" class="btn btn-quiet" type="button">Manual Aim: OFF</button>
+            <button id="btnFreeReset" class="btn btn-quiet" type="button">
               <svg class="lucide lucide-sm"><use href="#i-rotate-ccw"/></svg>
               <span>Replay Story</span>
             </button>
@@ -832,24 +880,33 @@
           <label class="slider-line">
             <span>Turret Speed</span>
             <input id="speedSlider" type="range" min="30" max="180" value="65" />
-            <span id="speedReadout" class="mono" style="color:#fff; min-width:52px; text-align:right;">65 &deg;/s</span>
+            <strong id="speedReadout" class="mono">65 &deg;/s</strong>
           </label>
-          <div style="font-size:11.5px; color:var(--muted);">
-            Click anywhere on the radar to drop a drone (or move mouse + click to fire in Manual mode).
-          </div>
+          <div class="joy-note">Click radar to drop a drone (or click to fire in Manual mode).</div>
         </div>
       </section>
 
-      <!-- Clean Bridge to Dedicated Technical Page -->
-      <a class="tech-promo" href="technical.html">
-        <div>
-          <strong>Want the engineering details?</strong>
-          <span>Live OLED, Servo, Oscilloscope, Logic Analyzer, UART &amp; 14/14 test results</span>
-        </div>
-        <svg class="lucide lucide-lg" style="color:#38bdf8;"><use href="#i-arrow-right"/></svg>
-      </a>
+      <!-- Bridge to Technical Page -->
+      <section class="rail-section">
+        <a class="tech-link" href="technical.html">
+          <div>
+            <span class="tl-title">Engineering &amp; Signal Verification</span>
+            <span class="tl-sub">Live OLED, Servo, Scope, Logic Analyzer, UART &amp; 14/14 unit tests</span>
+          </div>
+          <svg class="lucide"><use href="#i-arrow-right"/></svg>
+        </a>
+      </section>
     </aside>
   </main>
+
+  <footer>
+    <span>Project HELIOS &middot; Embedded 101 National Edition</span>
+    <span>
+      <a href="https://ewsim.io/projects/156" target="_blank" rel="noopener">EWsim #156</a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://github.com/medharmurthy/drone_embedded" target="_blank" rel="noopener">GitHub</a>
+    </span>
+  </footer>
 
   <script>
     (() => {
@@ -966,13 +1023,11 @@
             cmdDeg = turretDeg;
           }
         } else if ((phase === 'nolead' || phase === 'lead' || (phase === 'free' && !manualMode)) && drones.length > 0) {
-          // Mirror live turret heading automatically on the virtual gimbal stick
           const targetNx = clamp((90 - turretDeg) / 90, -1, 1);
           const targetNy = -0.32;
           joyNx += (targetNx - joyNx) * clamp(realDtS * 12, 0, 1);
           joyNy += (targetNy - joyNy) * clamp(realDtS * 12, 0, 1);
         } else {
-          // Spring return to center
           joyNx += (0 - joyNx) * clamp(realDtS * 12, 0, 1);
           joyNy += (0 - joyNy) * clamp(realDtS * 12, 0, 1);
         }
@@ -983,15 +1038,14 @@
         elJoyShaft.setAttribute('y2', ky.toFixed(1));
         elJoyKnob.setAttribute('transform', `translate(${kx.toFixed(1)} ${ky.toFixed(1)})`);
 
-        const shaftCol = joyDragging ? '#0ea5e9'
+        const shaftCol = joyDragging ? '#38bdf8'
           : (phase === 'nolead') ? '#eab308'
           : (phase === 'lead' || (phase === 'free' && predictionOn && !manualMode)) ? '#22c55e'
-          : '#38bdf8';
+          : '#d9480f';
         elJoyShaft.setAttribute('stroke', shaftCol);
         elJoyKnob.querySelectorAll('circle')[0].setAttribute('stroke', shaftCol);
         elJoyKnob.querySelectorAll('circle')[1].setAttribute('fill', shaftCol);
 
-        // Show subtle green ghost ring for predicted cmdDeg offset in Lead mode
         if (!joyDragging && predictionOn && lockId >= 0 && !manualMode && (phase === 'lead' || phase === 'free')) {
           const gNx = clamp((90 - cmdDeg) / 90, -1, 1);
           elJoyGhost.setAttribute('cx', (54 + gNx * maxR).toFixed(1));
@@ -1007,15 +1061,15 @@
         elJoyAdc.textContent = `${vrx} / ${vry}`;
 
         if (joyDragging || (phase === 'free' && manualMode)) {
-          elJoyTag.textContent = 'MANUAL AIM'; elJoyTag.className = 'tag mono';
+          elJoyTag.textContent = 'Manual Aim'; elJoyTag.className = 'joy-tag';
         } else if (phase === 'nolead') {
-          elJoyTag.textContent = 'AUTO: CHASING'; elJoyTag.className = 'tag tag-amber mono';
+          elJoyTag.textContent = 'Auto: Chasing'; elJoyTag.className = 'joy-tag';
         } else if (phase === 'lead') {
-          elJoyTag.textContent = 'AUTO: LEADING'; elJoyTag.className = 'tag tag-green mono';
+          elJoyTag.textContent = 'Auto: Leading'; elJoyTag.className = 'joy-tag accent';
         } else if (phase === 'free') {
-          elJoyTag.textContent = 'DRAG TO AIM'; elJoyTag.className = 'tag mono';
+          elJoyTag.textContent = 'Drag to Aim'; elJoyTag.className = 'joy-tag';
         } else {
-          elJoyTag.textContent = 'STANDBY'; elJoyTag.className = 'tag mono';
+          elJoyTag.textContent = 'Standby'; elJoyTag.className = 'joy-tag';
         }
       }
 
@@ -1124,7 +1178,6 @@
       }
 
       function updateStoryUI() {
-        const banner = document.getElementById('phaseBanner');
         const kicker = document.getElementById('phaseKicker');
         const title = document.getElementById('phaseTitle');
         const counter = document.getElementById('droneCounter');
@@ -1145,46 +1198,50 @@
         restartBtn.style.display = 'none';
 
         if (phase === 'start') {
-          banner.className = 'phase-banner';
-          kicker.textContent = 'LEVEL-5 AIRSPACE ALERT';
+          kicker.textContent = 'Level-5 Airspace Alert';
+          kicker.className = 'kicker';
           title.textContent = '3 hostile crossing drones detected';
-          counter.textContent = 'READY'; counter.className = 'tag tag-red mono';
-          phaseTag.textContent = 'READY';
+          counter.textContent = 'Ready';
+          counter.className = 'phase-status alert';
+          phaseTag.textContent = 'Ready';
           copy.innerHTML = 'Click <strong>Start Demo: Without Prediction</strong> to watch three fast drones cross our airspace while the turret fires with no lead calculation.';
         } else if (phase === 'nolead' || phase === 'intermission') {
-          banner.className = 'phase-banner';
-          kicker.textContent = 'PART 1 OF 2 — WITHOUT PREDICTION';
-          title.textContent = 'Standard turret aims where the drone IS right now';
-          counter.textContent = `DRONE ${Math.min(3, scriptIdx + 1)} OF 3`; counter.className = 'tag tag-amber mono';
-          phaseTag.textContent = 'STEP 1 / 3';
-          s1.classList.add('active-amber');
+          kicker.textContent = 'Part 1 of 2 — Without Prediction';
+          kicker.className = 'kicker kicker-muted';
+          title.textContent = 'Standard turret aims where the drone is right now';
+          counter.textContent = `Drone ${Math.min(3, scriptIdx + 1)} of 3`;
+          counter.className = 'phase-status';
+          phaseTag.textContent = 'Step 1 / 3';
+          s1.classList.add('active-nolead');
           copy.innerHTML = 'Watch closely: the laser takes <strong>0.45 seconds</strong> to charge and fire. By the time the beam reaches the sky, the fast drone has already moved away.';
           skipBtn.style.display = 'inline-flex';
           restartBtn.style.display = 'inline-flex';
         } else if (phase === 'lead' || phase === 'finale') {
-          banner.className = 'phase-banner lead';
-          kicker.textContent = 'PART 2 OF 2 — WITH HELIOS PREDICTION';
+          kicker.textContent = 'Part 2 of 2 — With HELIOS Prediction';
+          kicker.className = 'kicker';
           title.textContent = 'Same 3 drones — now aiming ahead of their path';
-          counter.textContent = `DRONE ${Math.min(3, scriptIdx + 1)} OF 3`; counter.className = 'tag tag-green mono';
-          phaseTag.textContent = 'STEP 2 / 3';
+          counter.textContent = `Drone ${Math.min(3, scriptIdx + 1)} of 3`;
+          counter.className = 'phase-status alert';
+          phaseTag.textContent = 'Step 2 / 3';
           s1.classList.add('done');
-          s2.classList.add('active-green');
-          copy.innerHTML = 'The <strong>green dashed line and [+] crosshair</strong> show where the Uno predicts the drone will be when the laser finishes charging — intercepting every target.';
+          s2.classList.add('active-lead');
+          copy.innerHTML = 'The <strong>green dashed line and [+] crosshair</strong> show where the Uno predicts the drone will be when the laser finishes charging &mdash; intercepting every target.';
           restartBtn.style.display = 'inline-flex';
         } else {
-          banner.className = 'phase-banner free';
-          kicker.textContent = 'FREE PLAY — SANDBOX MODE';
-          title.textContent = manualMode ? 'Manual control active — aim with mouse & click to fire' : (predictionOn ? 'HELIOS Prediction ON — click radar to drop drones' : 'Prediction OFF — click radar to see lag misses');
-          counter.textContent = `${drones.length} ACTIVE`; counter.className = 'tag mono';
-          phaseTag.textContent = 'STEP 3 / 3';
+          kicker.textContent = 'Free Play — Sandbox Mode';
+          kicker.className = 'kicker kicker-muted';
+          title.textContent = manualMode ? 'Manual control active — click to fire' : (predictionOn ? 'HELIOS prediction ON — click radar to spawn' : 'Prediction OFF — click radar to observe lag');
+          counter.textContent = `${drones.length} active`;
+          counter.className = 'phase-status';
+          phaseTag.textContent = 'Step 3 / 3';
           s1.classList.add('done');
           s2.classList.add('done');
-          s3.classList.add('active-blue');
+          s3.classList.add('active-free');
           copy.innerHTML = 'Toggle <strong>Prediction ON/OFF</strong>, launch a <strong>Swarm of 4</strong>, adjust <strong>Turret Speed</strong>, or switch to <strong>Manual Aim</strong>.';
           freeCtrl.classList.add('show');
           const pBtn = document.getElementById('btnTogglePred');
           pBtn.textContent = `Prediction: ${predictionOn ? 'ON' : 'OFF'}`;
-          pBtn.className = predictionOn ? 'btn-green' : '';
+          pBtn.className = predictionOn ? 'btn btn-accent' : 'btn btn-quiet';
           document.getElementById('btnManual').textContent = `Manual Aim: ${manualMode ? 'ON' : 'OFF'}`;
         }
 
@@ -1192,19 +1249,19 @@
         const noPct = stats.noShots > 0 ? Math.round((stats.noHits * 100) / stats.noShots) : null;
         const ldPct = stats.ldShots > 0 ? Math.round((stats.ldHits * 100) / stats.ldShots) : null;
         document.getElementById('sbNoPct').textContent = noPct === null ? '--' : `${noPct}%`;
-        document.getElementById('sbNoDetail').textContent = `Stopped: ${stats.noStopped} / 3 | Shots: ${stats.noHits} / ${stats.noShots}`;
+        document.getElementById('sbNoDetail').textContent = `Stopped: ${stats.noStopped} / 3 · Shots: ${stats.noHits} / ${stats.noShots}`;
         document.getElementById('sbNoBar').style.width = `${noPct || 0}%`;
 
         document.getElementById('sbLdPct').textContent = ldPct === null ? '--' : `${ldPct}%`;
-        document.getElementById('sbLdDetail').textContent = `Stopped: ${stats.ldStopped} / 3 | Shots: ${stats.ldHits} / ${stats.ldShots}`;
+        document.getElementById('sbLdDetail').textContent = `Stopped: ${stats.ldStopped} / 3 · Shots: ${stats.ldHits} / ${stats.ldShots}`;
         document.getElementById('sbLdBar').style.width = `${ldPct || 0}%`;
 
         // Base HP blocks
         const hpSegs = Array.from(document.getElementById('hpBlocks').children);
-        const cls = baseHp <= 1 ? 'crit' : baseHp <= 3 ? 'warn' : '';
+        const cls = baseHp <= 2 ? 'accent' : '';
         hpSegs.forEach((seg, i) => seg.className = 'hp-seg' + (i < baseHp ? (cls ? ' ' + cls : '') : ' off'));
         document.getElementById('hpLbl').textContent = `${baseHp} / 5`;
-        document.getElementById('hpLbl').style.color = baseHp <= 1 ? '#f87171' : baseHp <= 3 ? '#facc15' : '#4ade80';
+        document.getElementById('hpLbl').style.color = baseHp <= 2 ? '#d9480f' : '#141517';
       }
 
       function startPart1() {
@@ -1273,7 +1330,6 @@
             t.tPrev = now;
           }
         }
-        // Expire stale
         for (let i = tracks.length - 1; i >= 0; i--) {
           if (now - tracks[i].tPrev > 600) tracks.splice(i, 1);
         }
@@ -1358,7 +1414,6 @@
         const dt = SIM_TICK_MS * 0.001;
         prevTurretDeg = turretDeg;
 
-        // Move drones
         for (const d of drones) {
           d.x += d.vx * dt;
           d.y += d.vy * dt;
@@ -1366,13 +1421,11 @@
           if (d.trail.length > 16) d.trail.shift();
         }
 
-        // Fire after 450 ms capacitor charge
         if (chargeActive && simNow >= chargeFireMs) {
           chargeActive = false;
           fireLaser(chargeDeg);
         }
 
-        // Check drone exit / breach
         for (let i = drones.length - 1; i >= 0; i--) {
           const d = drones[i];
           const escaped = (phase === 'nolead' || phase === 'lead')
@@ -1391,7 +1444,6 @@
           }
         }
 
-        // Scripted phase progression
         if ((phase === 'nolead' || phase === 'lead') && drones.length === 0 && !chargeActive) {
           if (scriptPauseUntil === 0) {
             scriptPauseUntil = simNow + 650;
@@ -1426,13 +1478,11 @@
 
         updateTrackerAndSolve(simNow);
 
-        // Step turret toward cmdDeg
         if (!manualMode) {
           const maxStep = slewDps * dt;
           turretDeg = clamp(turretDeg + clamp(cmdDeg - turretDeg, -maxStep, maxStep), 0, 180);
         }
 
-        // Keep free play lively
         if (phase === 'free' && drones.length === 0) {
           spawnCustomDrone(Math.random() < 0.5 ? -66 : 66, 54 + Math.random() * 28);
           updateStoryUI();
@@ -1447,22 +1497,22 @@
       const s2w = (sx, sy) => [(sx - CX) / RS, (CY - sy) / RS];
 
       function drawRadar(subDtS, realDtS) {
-        ctx.fillStyle = '#06090d';
+        ctx.fillStyle = '#0b0e11';
         ctx.fillRect(0, 0, RW, RH);
 
-        // Subtle sweep
+        // Subtle radar sweep
         sweepAngle = (sweepAngle + realDtS * 0.85) % Math.PI;
         const sa = Math.PI + sweepAngle;
         ctx.save();
         ctx.beginPath(); ctx.arc(CX, CY, RADAR_R_OUT * RS, Math.PI, 0, false); ctx.lineTo(CX, CY); ctx.closePath(); ctx.clip();
-        ctx.fillStyle = 'rgba(14, 165, 233, 0.05)';
+        ctx.fillStyle = 'rgba(217, 72, 15, 0.055)';
         ctx.beginPath(); ctx.moveTo(CX, CY); ctx.arc(CX, CY, RADAR_R_OUT * RS, sa - 0.22, sa, false); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)'; ctx.lineWidth = 1.25;
+        ctx.strokeStyle = 'rgba(217, 72, 15, 0.35)'; ctx.lineWidth = 1.25;
         ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(CX + Math.cos(sa) * RADAR_R_OUT * RS, CY + Math.sin(sa) * RADAR_R_OUT * RS); ctx.stroke();
         ctx.restore();
 
         // Sector spokes
-        ctx.strokeStyle = '#14261c'; ctx.lineWidth = 1;
+        ctx.strokeStyle = '#182420'; ctx.lineWidth = 1;
         [30, 60, 90, 120, 150].forEach(deg => {
           const [ex, ey] = w2s(Math.cos(deg * DEG2RAD) * RADAR_R_OUT, Math.sin(deg * DEG2RAD) * RADAR_R_OUT);
           ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(ex, ey); ctx.stroke();
@@ -1470,11 +1520,11 @@
 
         // Range arcs
         [35, 70, 105].forEach((r, idx) => {
-          ctx.strokeStyle = idx === 2 ? '#16a34a' : '#183825';
-          ctx.lineWidth = idx === 2 ? 1.75 : 1;
+          ctx.strokeStyle = idx === 2 ? '#22c55e' : '#1d3828';
+          ctx.lineWidth = idx === 2 ? 1.5 : 1;
           ctx.beginPath(); ctx.arc(CX, CY, r * RS, Math.PI, 0, false); ctx.stroke();
         });
-        ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(CX - RADAR_R_OUT * RS, CY); ctx.lineTo(CX + RADAR_R_OUT * RS, CY); ctx.stroke();
 
         // Clean geometric legend
@@ -1508,7 +1558,7 @@
           ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(sx, sy); ctx.stroke(); ctx.restore();
         } else {
           const [bx, by] = w2s(Math.cos(visDeg * DEG2RAD) * 24, Math.sin(visDeg * DEG2RAD) * 24);
-          ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 3;
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(bx, by); ctx.stroke();
         }
 
@@ -1585,8 +1635,8 @@
         ctx.globalAlpha = 1; ctx.textAlign = 'left';
 
         // Turret hub
-        ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(CX, CY, 11, Math.PI, 0, false); ctx.fill();
-        ctx.fillStyle = '#06090d'; ctx.beginPath(); ctx.arc(CX, CY, 5, Math.PI, 0, false); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(CX, CY, 11, Math.PI, 0, false); ctx.fill();
+        ctx.fillStyle = '#0b0e11'; ctx.beginPath(); ctx.arc(CX, CY, 5, Math.PI, 0, false); ctx.fill();
 
         // Free-play cursor
         if (phase === 'free' && cursorActive && !manualMode) {
@@ -1595,19 +1645,19 @@
           ctx.beginPath(); ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy); ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8); ctx.stroke();
         }
 
-        // Charge bar sync
+        // Charge bar sync (editorial palette on light paper)
         const chgFill = document.getElementById('chgFill');
         const chgLbl = document.getElementById('chgLbl');
         if (laserActive) {
-          chgFill.style.width = '100%'; chgFill.style.background = '#ef4444'; chgLbl.textContent = 'FIRING'; chgLbl.style.color = '#f87171';
+          chgFill.style.width = '100%'; chgFill.style.background = '#d9480f'; chgLbl.textContent = 'Firing'; chgLbl.style.color = '#d9480f';
         } else if (chargeActive) {
           const pct = Math.round(clamp(1 - (chargeFireMs - simNow) / LASER_CHARGE_MS, 0, 1) * 100);
-          chgFill.style.width = `${pct}%`; chgFill.style.background = '#eab308'; chgLbl.textContent = `CHARGING ${pct}%`; chgLbl.style.color = '#facc15';
+          chgFill.style.width = `${pct}%`; chgFill.style.background = '#d9480f'; chgLbl.textContent = `Charging ${pct}%`; chgLbl.style.color = '#d9480f';
         } else {
           chgFill.style.width = lockId >= 0 ? '25%' : '0%';
-          chgFill.style.background = lockId >= 0 ? '#22c55e' : '#0ea5e9';
-          chgLbl.textContent = lockId >= 0 ? 'LOCKED' : 'READY';
-          chgLbl.style.color = lockId >= 0 ? '#4ade80' : '#38bdf8';
+          chgFill.style.background = '#141517';
+          chgLbl.textContent = lockId >= 0 ? 'Locked' : 'Ready';
+          chgLbl.style.color = '#141517';
         }
       }
 

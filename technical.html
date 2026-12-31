@@ -6,34 +6,31 @@
   <title>HELIOS — Technical Deep Dive</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #090c10;
-      --surface: #10151c;
-      --surface-alt: #141b24;
-      --recessed: #0b0f15;
-      --border: #232d3b;
-      --border-hi: #344357;
-      --text: #e6edf5;
-      --muted: #8b9bb0;
-      --accent: #0ea5e9;
-      --accent-dim: #0c2233;
-      --green: #22c55e;
-      --green-dim: #0d2618;
-      --amber: #eab308;
-      --amber-dim: #2a2109;
-      --red: #ef4444;
-      --red-dim: #2b1111;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      color-scheme: light;
+      --paper: #f6f5f1;
+      --paper-alt: #efece4;
+      --ink: #141517;
+      --body: #2c2f36;
+      --muted: #5a5d66;
+      --rule: #dcd9d0;
+      --rule-strong: #c2beb3;
+      --accent: #d9480f;
+      --accent-dim: #fbece6;
+      --well: #0b0e11;
+      --serif: Georgia, "Iowan Old Style", Cambria, "Times New Roman", serif;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--body);
       font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      font-size: 14.5px;
+      line-height: 1.62;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -52,367 +49,508 @@
     .lucide-sm { width: 13px; height: 13px; }
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    /* Top Nav */
-    .topbar {
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
+    /* ==================== MASTHEAD ==================== */
+    .masthead {
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
     }
-    .topbar-inner {
-      max-width: 1240px;
+    .masthead-inner {
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 12px 18px;
+      padding: 16px 24px 0;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
     }
     .brand {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      align-items: baseline;
+      gap: 12px;
       text-decoration: none;
-      color: inherit;
+      color: var(--ink);
+      padding-bottom: 14px;
     }
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 4px;
-      background: var(--accent-dim);
-      border: 1px solid var(--accent);
-      display: grid;
-      place-items: center;
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .brand-sub {
       font-family: var(--mono);
-      font-weight: 800;
-      font-size: 13px;
-      color: #38bdf8;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
     }
-    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: 0.03em; }
-    .brand-sub { font-size: 11.5px; color: var(--muted); }
-    .nav-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .nav-link, button {
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-family: var(--sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 4px;
-      border: 1px solid var(--border-hi);
-      background: var(--surface-alt);
-      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
       text-decoration: none;
-      cursor: pointer;
+      padding: 0 0 14px;
+      border-bottom: 2px solid transparent;
     }
-    .nav-link:hover, button:hover { background: #1c2532; border-color: #4f637f; }
-    .nav-link.active { background: var(--accent-dim); border-color: var(--accent); color: #38bdf8; }
-    .btn-danger { background: var(--red-dim); border-color: #7f2a2a; color: #fca5a5; }
-    .btn-danger.active { background: var(--red); border-color: #fca5a5; color: #fff; }
-    .btn-green { background: var(--green-dim); border-color: #15803d; color: #4ade80; }
+    .nav-link:hover { color: var(--ink); }
+    .nav-link.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
 
-    /* Container & Cards */
+    /* ==================== BUTTONS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      border-radius: 0;
+    }
+    .btn:hover { background: var(--paper-alt); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover { background: #b93a09; border-color: #b93a09; }
+    .btn-quiet {
+      border-color: var(--rule-strong);
+      color: var(--body);
+    }
+    .btn-quiet:hover { border-color: var(--ink); color: var(--ink); }
+    .btn-cut {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn-cut.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ==================== PAGE SHELL ==================== */
     .wrap {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 18px 18px 60px;
+      padding: 40px 24px 64px;
+    }
+    .band {
+      padding: 36px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .band:first-child { padding-top: 0; }
+    .band:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(28px, 3.6vw, 42px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 10px 0 14px;
+      max-width: 24ch;
+    }
+    h2 {
+      font-family: var(--serif);
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin: 6px 0 0;
+    }
+    h3 {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 4px;
+    }
+    .lead {
+      margin: 0;
+      max-width: 62ch;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--body);
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      background: var(--paper-alt);
+      padding: 1px 4px;
+    }
+
+    /* 5-Column Ruled Specification Strip */
+    .spec-strip {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .spec-cell {
+      padding: 16px 16px 16px 0;
+    }
+    .spec-cell + .spec-cell {
+      padding-left: 16px;
+      border-left: 1px solid var(--rule);
+    }
+    .spec-val {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .spec-val.accent { color: var(--accent); }
+    .spec-lbl {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    /* Asymmetric Live Bench (4-col rail / 8-col stage) */
+    .bench-layout {
+      display: grid;
+      grid-template-columns: minmax(250px, 0.42fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .bench-rail {
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 16px;
-    }
-    .section-head {
+    .bench-controls {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 8px;
-      margin-bottom: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
     }
-    h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: #fff; }
-    h2 {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+    .bench-controls .btn { justify-content: flex-start; }
+    .slider-line {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 0 8px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 11px;
       text-transform: uppercase;
-      color: #cbd5e1;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
-    .lead { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .slider-line-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .slider-line strong { color: var(--ink); }
+    .slider-line input { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .status-line {
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 2px;
-      border: 1px solid var(--border-hi);
-      background: var(--recessed);
-      color: var(--muted);
-      white-space: nowrap;
       text-transform: uppercase;
-    }
-    .tag-ok { color: #4ade80; border-color: #15803d; background: var(--green-dim); }
-    .tag-err { color: #fca5a5; border-color: #b91c1c; background: var(--red-dim); }
-    .tag-info { color: #38bdf8; border-color: #0369a1; background: var(--accent-dim); }
-
-    /* KPI Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .kpi {
-      background: var(--recessed);
-      border: 1px solid var(--border-hi);
-      border-top: 2px solid var(--accent);
-      border-radius: 2px;
-      padding: 12px;
-    }
-    .kpi.green { border-top-color: var(--green); }
-    .kpi.amber { border-top-color: var(--amber); }
-    .kpi .val { font-family: var(--mono); font-size: 19px; font-weight: 700; color: #fff; }
-    .kpi.green .val { color: #4ade80; }
-    .kpi.amber .val { color: #facc15; }
-    .kpi .lbl { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
-
-    /* Live Hardware Bench */
-    .bench-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .slider-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 4px;
+      letter-spacing: 0.08em;
       padding: 6px 10px;
-      font-size: 12px;
-      color: var(--muted);
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      display: inline-block;
+      align-self: flex-start;
     }
-    .slider-pill input { width: 100px; accent-color: var(--accent); }
-
-    .bench-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 14px;
-      align-items: start;
+    .status-line.err {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
     }
 
+    /* Bench Right Stage */
+    .bench-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
     .mcu-bridge {
       display: grid;
-      grid-template-columns: 1fr 120px 1fr;
+      grid-template-columns: 1fr 128px 1fr;
       align-items: center;
-      gap: 8px;
+      gap: 14px;
+      padding: 14px 0;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule-strong);
     }
-    .mcu-node {
-      background: var(--recessed);
-      border: 1px solid var(--border-hi);
-      border-radius: 2px;
-      padding: 10px;
-    }
-    .mcu-node.mega { border-left: 3px solid var(--accent); }
-    .mcu-node.uno { border-left: 3px solid var(--green); }
-    .mcu-node.uno.dead { border-left-color: var(--red); border-color: var(--red); background: var(--red-dim); }
-    .mcu-name { font-size: 12.5px; font-weight: 700; color: #fff; }
-    .mcu-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .mcu-spec { font-family: var(--mono); font-size: 10.5px; color: #7dd3fc; margin-top: 5px; }
+    .mcu-node { padding: 4px 0; }
+    .mcu-node.uno.dead .mcu-name { color: var(--accent); }
+    .mcu-name { font-family: var(--serif); font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .mcu-role { font-size: 12.5px; color: var(--muted); }
+    .mcu-spec { font-family: var(--mono); font-size: 10.5px; color: var(--body); margin-top: 4px; }
 
     .wire-mid {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       align-items: center;
       font-family: var(--mono);
       font-size: 10px;
+      color: var(--muted);
     }
     .wire-track {
       position: relative;
       width: 100%;
-      height: 3px;
-      background: #1f2b3a;
+      height: 2px;
+      background: var(--rule-strong);
       overflow: hidden;
     }
     .wire-track.cut {
       height: 0;
-      border-top: 2px dashed var(--red);
+      border-top: 2px dashed var(--accent);
       background: transparent;
       overflow: visible;
     }
-    .pkt-dot { position: absolute; top: 0; width: 18px; height: 3px; opacity: 0; }
-    .pkt-dot.tx { background: #38bdf8; left: 0; }
-    .pkt-dot.rx { background: #4ade80; right: 0; }
+    .pkt-dot { position: absolute; top: 0; width: 18px; height: 2px; opacity: 0; }
+    .pkt-dot.tx { background: var(--ink); left: 0; }
+    .pkt-dot.rx { background: var(--accent); right: 0; }
     .pkt-dot.tx.go { animation: flyR 0.42s linear; }
     .pkt-dot.rx.go { animation: flyL 0.42s linear; }
     @keyframes flyR { 0% { left: -18px; opacity: 1; } 100% { left: 100%; opacity: 0.2; } }
     @keyframes flyL { 0% { right: -18px; opacity: 1; } 100% { right: 100%; opacity: 0.2; } }
 
+    .pkt-strip {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--rule);
+    }
     .pkt-row {
-      margin-top: 8px;
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 6px 9px;
+      padding: 6px 10px;
+      background: var(--paper-alt);
       font-family: var(--mono);
       font-size: 11.5px;
+      color: var(--ink);
       overflow-x: auto;
       white-space: nowrap;
     }
+    .pkt-row + .pkt-row { border-top: 1px solid var(--rule); }
+    .pkt-dir-tx { color: var(--ink); font-weight: 700; }
+    .pkt-dir-rx { color: var(--accent); font-weight: 700; }
 
+    /* Uno I/O Row: Dark OLED + Servo on Paper */
     .uno-io-grid {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 12px;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: center;
     }
     .oled {
-      background: #03070d;
-      border: 2px solid var(--border-hi);
-      border-radius: 2px;
-      padding: 11px 12px;
+      background: var(--well);
+      border: 1px solid var(--ink);
+      padding: 13px 14px;
       font-family: var(--mono);
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.52;
       color: #7dd3fc;
       white-space: pre;
       overflow-x: auto;
     }
-    .oled.failsafe { color: #fca5a5; border-color: var(--red); }
+    .oled.failsafe { color: #fca5a5; border-color: var(--accent); }
 
-    .led-trio {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      width: 100%;
-      margin-top: 8px;
-      font-family: var(--mono);
-      font-size: 10.5px;
-      text-align: center;
-    }
-    .led-cell {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 6px 4px;
+    .servo-area {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 10px;
     }
-    .bulb { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #3c485a; }
+    .led-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: 100%;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .led-cell {
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .led-cell + .led-cell { border-left: 1px solid var(--rule); }
+    .bulb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid var(--ink);
+    }
 
+    /* Dark Instrument Well: Scope + Logic Analyzer */
     #labCanvas {
       display: block;
       width: 100%;
       height: 148px;
-      background: #06090d;
-      border: 1px solid var(--border-hi);
-      border-radius: 2px;
+      background: var(--well);
+      border: 1px solid var(--ink);
     }
-
+    .log-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
     .log-box {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 8px 10px;
+      background: var(--well);
+      border: 1px solid var(--ink);
+      padding: 10px 12px;
       font-family: var(--mono);
       font-size: 11.5px;
-      max-height: 120px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      max-height: 124px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
     .log-ok { color: #4ade80; }
     .log-warn { color: #facc15; }
     .log-err { color: #f87171; }
-    .log-t { color: #64748b; margin-right: 7px; }
+    .log-t { color: #64748b; margin-right: 8px; }
 
-    /* Algorithms & Docs Grids */
-    .algo-grid {
+    /* Asymmetric 2-Column Editorial Index (Algorithms, Steps) */
+    .split-section {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: minmax(220px, 0.34fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
     }
-    .sub-card {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 13px;
+    .split-intro p {
+      margin: 10px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.58;
     }
-    .sub-card h3 { margin: 0 0 6px; font-size: 14px; color: #fff; }
-    .sub-card p { margin: 0; font-size: 12.5px; color: #b7c5d8; line-height: 1.55; }
-    code {
+    .ruled-list {
+      border-top: 1px solid var(--ink);
+    }
+    .ruled-item {
+      display: grid;
+      grid-template-columns: minmax(170px, 0.38fr) minmax(0, 1fr);
+      gap: 20px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: baseline;
+    }
+    .ruled-item p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--body);
+      line-height: 1.6;
+    }
+    .step-row-num {
       font-family: var(--mono);
-      font-size: 11.5px;
-      color: #7dd3fc;
-      background: #132030;
-      padding: 1px 4px;
-      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 2px;
     }
 
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
+    /* Clean Ruled Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      border-top: 1px solid var(--ink);
     }
-    .step-num { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: #38bdf8; margin-bottom: 4px; }
-    .challenge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .ch-card {
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--amber);
-      border-radius: 2px;
-      padding: 12px 14px;
+    th, td {
+      text-align: left;
+      padding: 11px 14px 11px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
     }
-    .ch-card h3 { margin: 0 0 5px; font-size: 13.5px; color: #fff; }
-    .ch-card p { margin: 0; font-size: 12.5px; color: #b7c5d8; line-height: 1.5; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th:last-child, td:last-child { padding-right: 0; }
     th {
       font-family: var(--mono);
       font-size: 10.5px;
+      font-weight: 700;
       text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--muted);
-      letter-spacing: 0.06em;
-      background: var(--recessed);
+      border-bottom: 1px solid var(--rule-strong);
     }
-    td { color: #cbd5e1; }
+    td { color: var(--body); }
+    td strong { color: var(--ink); }
 
     footer {
-      text-align: center;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 24px 36px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
       color: var(--muted);
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
     }
+    footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule-strong); }
+    footer a:hover { border-bottom-color: var(--accent); color: var(--accent); }
 
     @media (max-width: 1024px) {
-      .bench-grid, .algo-grid { grid-template-columns: 1fr; }
-      .kpi-grid, .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bench-layout, .split-section { grid-template-columns: 1fr; gap: 24px; }
+      .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spec-cell { border-top: 1px solid var(--rule); padding-left: 0 !important; border-left: 0 !important; }
+      .spec-cell:nth-child(1), .spec-cell:nth-child(2) { border-top: 0; }
     }
-    @media (max-width: 640px) {
-      .uno-io-grid, .challenge-grid, .mcu-bridge { grid-template-columns: 1fr; }
+    @media (max-width: 680px) {
+      .masthead-inner, .wrap, footer { padding-left: 16px; padding-right: 16px; }
+      .uno-io-grid, .mcu-bridge, .ruled-item { grid-template-columns: 1fr; gap: 10px; }
       .wire-mid { flex-direction: row; justify-content: center; }
     }
   </style>
@@ -420,124 +558,116 @@
 <body>
   <!-- Inline Lucide Icon Sprite (uniform stroke-width: 1.75) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
-    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
-    <symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></symbol>
-    <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
-    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
     <symbol id="i-unplug" viewBox="0 0 24 24"><path d="m19 5 3-3"/><path d="m2 22 3-3"/><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
     <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
-    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
   </svg>
 
-  <!-- Clean Top Navigation -->
-  <nav class="topbar">
-    <div class="topbar-inner">
+  <!-- Clean Editorial Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
       <a class="brand" href="index.html">
-        <div class="brand-mark">H8</div>
-        <div>
-          <div class="brand-name">HELIOS</div>
-          <div class="brand-sub">Dual-AVR Hardware-in-the-Loop Technical Bench</div>
-        </div>
+        <span class="brand-name">HELIOS</span>
+        <span class="brand-sub">Dual-AVR Fire-Control</span>
       </a>
-      <div class="nav-group">
-        <a class="nav-link" href="index.html">
-          <svg class="lucide lucide-sm"><use href="#i-play"/></svg>
-          <span>Live Story Demo</span>
-        </a>
-        <a class="nav-link active" href="technical.html">
-          <svg class="lucide lucide-sm"><use href="#i-cpu"/></svg>
-          <span>Technical Deep Dive</span>
-        </a>
-        <a class="nav-link" href="https://ewsim.io/projects/156" target="_blank" rel="noopener">
-          <span>EWsim Circuit</span>
-          <svg class="lucide lucide-sm"><use href="#i-external-link"/></svg>
-        </a>
-        <a class="nav-link" href="https://github.com/medharmurthy/drone_embedded" target="_blank" rel="noopener">
-          <span>GitHub Repo</span>
-          <svg class="lucide lucide-sm"><use href="#i-external-link"/></svg>
-        </a>
-      </div>
+      <nav class="nav-group" aria-label="Primary">
+        <a class="nav-link" href="index.html">Story Demo</a>
+        <a class="nav-link active" href="technical.html">Technical</a>
+        <a class="nav-link" href="https://ewsim.io/projects/156" target="_blank" rel="noopener">EWsim Circuit</a>
+        <a class="nav-link" href="https://github.com/medharmurthy/drone_embedded" target="_blank" rel="noopener">GitHub</a>
+      </nav>
     </div>
-  </nav>
+  </header>
 
   <main class="wrap">
-    <!-- Hero Summary & KPI Strip -->
-    <section class="card">
-      <div class="section-head" style="margin-bottom:6px;">
-        <div>
-          <span class="tag tag-info" style="margin-bottom:8px;">ARCHITECTURE &amp; VERIFICATION</span>
-          <h1>Dual-AVR Fire-Control &amp; Signal Verification Bench</h1>
-          <p class="lead">
-            The Arduino Mega 2560 simulates target kinematics, turret slew inertia, and 450 ms laser charge latency. Only raw <code>(x, y)</code> coordinates cross a 38400-baud CRC-8 UART link to the Arduino Uno (2 KB SRAM), which runs Alpha-Beta filtering, threat prioritization, iterative lead-angle prediction, PWM actuation, and a link-loss failsafe independently.
-          </p>
-        </div>
-      </div>
+    <!-- Editorial Hero & 5-Column Ruled Specification Strip -->
+    <section class="band">
+      <span class="kicker">Architecture &amp; Verification</span>
+      <h1>Dual-AVR Fire-Control &amp; Signal Verification</h1>
+      <p class="lead">
+        The Arduino Mega 2560 simulates target kinematics, turret slew inertia, and 450 ms laser charge latency. Only raw <code>(x, y)</code> coordinates cross a 38400-baud CRC-8 UART link to the Arduino Uno (2 KB SRAM), which runs Alpha-Beta filtering, threat prioritization, iterative lead-angle prediction, PWM actuation, and a link-loss failsafe independently.
+      </p>
 
-      <div class="kpi-grid">
-        <div class="kpi green"><div class="val">100% vs 0%</div><div class="lbl">A/B Lead-Angle Proof<br />(22 u/s crossing, 40 deg/s)</div></div>
-        <div class="kpi"><div class="val">6.0x</div><div class="lbl">Alpha-Beta Noise Reduction<br />(5.02 vs 30.18 u/s RMS)</div></div>
-        <div class="kpi"><div class="val">816 B</div><div class="lbl">Live Free SRAM on Uno<br />(Zero String / Zero Heap)</div></div>
-        <div class="kpi green"><div class="val">0 ERR</div><div class="lbl">CRC-8/ATM UART Errors<br />(38400 baud, live + soak)</div></div>
-        <div class="kpi amber"><div class="val">14 / 14</div><div class="lbl">Automated C++ Unit Tests<br />(-Wall -Wextra -Werror)</div></div>
+      <div class="spec-strip">
+        <div class="spec-cell">
+          <div class="spec-val accent">100% vs 0%</div>
+          <div class="spec-lbl">A/B Lead-Angle Proof<br />22 u/s crossing, 40 deg/s</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-val">6.0&times;</div>
+          <div class="spec-lbl">Noise Rejection<br />5.02 vs 30.18 u/s RMS</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-val">816 B</div>
+          <div class="spec-lbl">Free Uno SRAM<br />Zero String / Zero Heap</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-val">0 ERR</div>
+          <div class="spec-lbl">CRC-8/ATM UART<br />38400 baud, live + soak</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-val accent">14 / 14</div>
+          <div class="spec-lbl">C++ Host Unit Tests<br />-Wall -Wextra -Werror</div>
+        </div>
       </div>
     </section>
 
-    <!-- Live Interactive Hardware Bench & Signal Lab -->
-    <section class="card">
-      <div class="section-head">
-        <h2><svg class="lucide"><use href="#i-activity"/></svg> Interactive Dual-MCU Telemetry &amp; Signal Lab</h2>
-        <span id="uartTag" class="tag tag-ok mono">CRC-8 OK / 0 ERR</span>
-      </div>
+    <!-- Asymmetric Live Hardware Bench & Signal Lab -->
+    <section class="band">
+      <div class="bench-layout">
+        <div class="bench-rail">
+          <div>
+            <span class="kicker">Interactive Telemetry Bench</span>
+            <h2>Live Dual-MCU &amp; Signal Lab</h2>
+            <p class="lead" style="margin-top:10px; font-size:13.5px;">
+              Inspect live CRC-8 UART packets, the Uno&rsquo;s paged SSD1306 readout, SG90 servo actuation, and simulated Oscilloscope / Logic Analyzer waveforms. Cut the UART link to verify the 1-second hardware safe-park.
+            </p>
+          </div>
+          <span id="uartTag" class="status-line">CRC-8 OK / 0 ERR</span>
 
-      <div class="bench-controls">
-        <button id="btnMode" class="btn-green">Mode: AUTO-LEAD</button>
-        <button id="btnNoise">Noise (&plusmn;2u) + Curving: OFF</button>
-        <button id="btnCut" class="btn-danger">
-          <svg class="lucide lucide-sm"><use href="#i-unplug"/></svg>
-          <span id="cutLbl">Cut UART Link (Test Failsafe)</span>
-        </button>
-        <label class="slider-pill">
-          <span>Slew Pot (A2)</span>
-          <input id="slewSlider" type="range" min="30" max="180" value="90" />
-          <span id="slewLbl" class="mono" style="color:#fff; min-width:54px; text-align:right;">90 deg/s</span>
-        </label>
-      </div>
+          <div class="bench-controls">
+            <button id="btnMode" class="btn btn-accent" type="button">Mode: AUTO-LEAD</button>
+            <button id="btnNoise" class="btn btn-quiet" type="button">Noise (&plusmn;2u) + Curving: OFF</button>
+            <button id="btnCut" class="btn btn-cut" type="button">
+              <svg class="lucide lucide-sm"><use href="#i-unplug"/></svg>
+              <span id="cutLbl">Cut UART Link (Test Failsafe)</span>
+            </button>
+            <label class="slider-line">
+              <span class="slider-line-top">
+                <span>Slew Pot (A2)</span>
+                <strong id="slewLbl" class="mono">90 deg/s</strong>
+              </span>
+              <input id="slewSlider" type="range" min="30" max="180" value="90" />
+            </label>
+          </div>
+        </div>
 
-      <div class="bench-grid">
-        <!-- Left: Bridge + Signal Lab -->
-        <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="bench-stage">
           <div class="mcu-bridge">
             <div class="mcu-node mega">
               <div class="mcu-name">Arduino Mega 2560</div>
               <div class="mcu-role">Plant Simulator &amp; TFT HUD</div>
-              <div class="mcu-spec">30,170 B (11%) Flash / 1,976 B RAM</div>
+              <div class="mcu-spec">30,170 B (11%) Flash &middot; 1,976 B RAM</div>
             </div>
             <div class="wire-mid">
-              <div style="color:#38bdf8; display:flex; align-items:center; gap:3px;"><span>$T</span><svg class="lucide lucide-sm"><use href="#i-arrow-right"/></svg></div>
+              <div style="color:#141517; display:flex; align-items:center; gap:3px;"><span>$T</span><svg class="lucide lucide-sm"><use href="#i-arrow-right"/></svg></div>
               <div class="wire-track" id="wireTx"><div class="pkt-dot tx" id="dotTx"></div></div>
               <div class="wire-track" id="wireRx"><div class="pkt-dot rx" id="dotRx"></div></div>
-              <div style="color:#4ade80; display:flex; align-items:center; gap:3px;"><svg class="lucide lucide-sm"><use href="#i-arrow-left"/></svg><span>$C</span></div>
+              <div style="color:#d9480f; display:flex; align-items:center; gap:3px;"><svg class="lucide lucide-sm"><use href="#i-arrow-left"/></svg><span>$C</span></div>
             </div>
             <div class="mcu-node uno" id="unoNode">
               <div class="mcu-name">Arduino Uno (2 KB)</div>
               <div class="mcu-role">Fire-Control Computer</div>
-              <div class="mcu-spec">17,242 B (53%) Flash / 816 B free</div>
+              <div class="mcu-spec">17,242 B (53%) Flash &middot; 816 B free</div>
             </div>
           </div>
 
-          <div>
-            <div class="pkt-row"><span style="color:#38bdf8; font-weight:700;">M&rarr;U </span><span id="pktTx">$T,0,900,90,0,1,1,-48,52*00</span></div>
-            <div class="pkt-row"><span style="color:#4ade80; font-weight:700;">U&rarr;M </span><span id="pktRx">$C,1300,-30,52,1,0*00</span></div>
+          <div class="pkt-strip">
+            <div class="pkt-row"><span class="pkt-dir-tx">M&rarr;U </span><span id="pktTx">$T,0,900,90,0,1,1,-48,52*00</span></div>
+            <div class="pkt-row"><span class="pkt-dir-rx">U&rarr;M </span><span id="pktRx">$C,1300,-30,52,1,0*00</span></div>
           </div>
 
-          <canvas id="labCanvas" width="620" height="148"></canvas>
-        </div>
-
-        <!-- Right: Uno OLED + Servo + LEDs + Serial Log -->
-        <div style="display:flex; flex-direction:column; gap:12px;">
           <div class="uno-io-grid">
             <div id="oledBox" class="oled">
               <div id="oled0">HELIOS FIRE-CTRL</div>
@@ -549,124 +679,200 @@
               <div id="oled6">FREE RAM: 816B</div>
               <div id="oled7">D9:SERVO D7:LK D8:LS</div>
             </div>
-            <div style="display:flex; flex-direction:column; align-items:center; justify-content:space-between;">
-              <svg viewBox="0 0 210 108" style="width:100%; max-width:210px; height:auto;">
-                <path d="M 28 88 A 77 77 0 0 1 182 88" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4" />
-                <text x="6" y="92" font-size="11" fill="#8b9bb0">180&deg;</text>
-                <text x="97" y="12" font-size="11" fill="#8b9bb0">90&deg;</text>
-                <text x="188" y="92" font-size="11" fill="#8b9bb0">0&deg;</text>
-                <line id="servoCmdLine" x1="105" y1="88" x2="105" y2="16" stroke="#0ea5e9" stroke-opacity="0.65" stroke-width="1.75" stroke-dasharray="3 3" />
-                <rect x="82" y="75" width="46" height="25" rx="2" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.25" />
+            <div class="servo-area">
+              <svg viewBox="0 0 210 108" style="width:100%; max-width:220px; height:auto;">
+                <path d="M 28 88 A 77 77 0 0 1 182 88" fill="none" stroke="#c2beb3" stroke-width="1.25" stroke-dasharray="4 4" />
+                <text x="6" y="92" font-size="11" fill="#5a5d66" font-family="monospace">180&deg;</text>
+                <text x="97" y="12" font-size="11" fill="#5a5d66" font-family="monospace">90&deg;</text>
+                <text x="188" y="92" font-size="11" fill="#5a5d66" font-family="monospace">0&deg;</text>
+                <line id="servoCmdLine" x1="105" y1="88" x2="105" y2="16" stroke="#d9480f" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="3 3" />
+                <rect x="82" y="75" width="46" height="25" fill="#141517" />
                 <g id="servoHorn" transform="translate(105 88) rotate(0)">
-                  <path d="M -6 7 L -4.5 -56 A 4.5 4.5 0 0 1 4.5 -56 L 6 7 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.25" />
-                  <circle cx="0" cy="-48" r="2" fill="#334155" />
-                  <circle cx="0" cy="0" r="7" fill="#e6edf5" stroke="#0f172a" stroke-width="1.75" />
+                  <path d="M -6 7 L -4.5 -56 A 4.5 4.5 0 0 1 4.5 -56 L 6 7 Z" fill="#efece4" stroke="#141517" stroke-width="1.5" />
+                  <circle cx="0" cy="-48" r="2" fill="#141517" />
+                  <circle cx="0" cy="0" r="6.5" fill="#d9480f" stroke="#141517" stroke-width="1.5" />
                 </g>
-                <text id="servoAngTxt" x="105" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e6edf5">90.0&deg; (D9)</text>
+                <text id="servoAngTxt" x="105" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#141517" font-family="monospace">90.0&deg; (D9)</text>
               </svg>
               <div class="led-trio">
-                <div class="led-cell"><span id="ledLock" class="bulb" style="background:#3a3214;"></span><span>LOCK D7</span></div>
-                <div class="led-cell"><span id="ledLaser" class="bulb" style="background:#3b1616;"></span><span>LASER D8</span></div>
-                <div class="led-cell"><span id="ledBuzz" class="bulb" style="background:#142233;"></span><span id="buzzLbl">BUZZ D6</span></div>
+                <div class="led-cell"><span id="ledLock" class="bulb" style="background:#dcd9d0;"></span><span>LOCK D7</span></div>
+                <div class="led-cell"><span id="ledLaser" class="bulb" style="background:#dcd9d0;"></span><span>LASER D8</span></div>
+                <div class="led-cell"><span id="ledBuzz" class="bulb" style="background:#dcd9d0;"></span><span id="buzzLbl">BUZZ D6</span></div>
               </div>
             </div>
           </div>
 
-          <div style="display:flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px; color:var(--muted);">
-            <svg class="lucide lucide-sm"><use href="#i-terminal"/></svg>
-            <span>MEGA USB SERIAL LOG (38400)</span>
+          <canvas id="labCanvas" width="620" height="148"></canvas>
+
+          <div>
+            <div class="log-head">
+              <svg class="lucide lucide-sm"><use href="#i-terminal"/></svg>
+              <span>Mega USB Serial Log (38400)</span>
+            </div>
+            <div id="eventLog" class="log-box"></div>
           </div>
-          <div id="eventLog" class="log-box"></div>
         </div>
       </div>
     </section>
 
-    <!-- Core Algorithms & Protocol -->
-    <section class="card">
-      <div class="section-head">
-        <h2><svg class="lucide"><use href="#i-layers"/></svg> Fire-Control Algorithms &amp; Protocol</h2>
+    <!-- Algorithms & Protocol (Asymmetric 2-Col Ruled Index) -->
+    <section class="band">
+      <div class="split-section">
+        <div class="split-intro">
+          <span class="kicker">Core Subsystems</span>
+          <h2>Algorithms &amp; Protocol</h2>
+          <p>Every tracking, filtering, and failsafe path runs deterministically in fixed static buffers inside 2 KB of ATmega328P SRAM.</p>
+        </div>
+        <div class="ruled-list">
+          <div class="ruled-item">
+            <h3>CRC-8/ATM UART Protocol</h3>
+            <p>Frames at <code>38400 8N1</code> use polynomial <code>0x07</code> over everything between <code>$</code> and <code>*</code>. A fixed <code>rxBuf[80]</code> parser drops bad, truncated, or overflow packets and resyncs immediately on <code>$</code> with zero heap allocation.</p>
+          </div>
+          <div class="ruled-item">
+            <h3>Alpha-Beta Tracker (6 Slots)</h3>
+            <p><code>alpha=0.65, beta=0.25</code> estimates <code>(vx, vy)</code> using wrap-safe <code>uint16_t</code> simulated millisecond timestamps sent in every <code>$T</code> packet. Cuts RMS velocity error under <code>&plusmn;2 u</code> noise from <code>30.18</code> down to <code>5.02 u/s</code> (6.0&times; cleaner).</p>
+          </div>
+          <div class="ruled-item">
+            <h3>Threat Scoring &amp; Lead Solver</h3>
+            <p>Ranks targets by <code>TTI + 0.60 * slew_time - 0.50 * lock_bonus</code> to avoid jittery target switching. Runs 4 fixed-point iterations projecting <code>t_lead = t_slew + 0.48 s</code> and fires only inside a <code>&plusmn;3.5 deg</code> gate.</p>
+          </div>
+          <div class="ruled-item">
+            <h3>Zero-Framebuffer SSD1306</h3>
+            <p>Streams 5&times;7 glyphs directly from <code>PROGMEM</code> in <code>&le;19 B</code> I2C bursts (never starving UART RX) with an 8-row FNV-1a hash cache that skips unchanged rows, saving <code>1,024 B</code> (50% of Uno SRAM).</p>
+          </div>
+          <div class="ruled-item">
+            <h3>Link-Loss Hardware Failsafe</h3>
+            <p>If valid telemetry stops for <code>&gt; 1000 ms</code>, the Uno immediately drives Lock <code>D7</code> and Laser <code>D8</code> LOW, clears stale tracks, safe-parks Servo <code>~9</code> at <code>90 deg</code>, shows <code>SAFE: LINK LOST</code>, and auto-recovers on reconnect.</p>
+          </div>
+          <div class="ruled-item">
+            <h3>Real-Hardware Deployment</h3>
+            <p>Because the Uno only consumes standard <code>$T,&lt;id,x,y&gt;</code> frames, the exact same firmware drops straight onto a physical pan-tilt Servo/Laser turret fed by LiDAR or an OpenCV camera with zero Uno code changes.</p>
+          </div>
+        </div>
       </div>
-      <div class="algo-grid">
-        <div class="sub-card">
-          <h3>CRC-8/ATM UART Protocol</h3>
-          <p>Frames at <code>38400 8N1</code> use polynomial <code>0x07</code> over everything between <code>$</code> and <code>*</code>. Fixed <code>rxBuf[80]</code> parser drops bad/truncated/overflow packets and resyncs immediately on <code>$</code> with zero heap use.</p>
+    </section>
+
+    <!-- Implementation Log (Numbered 01-05 Horizontal Ruled Rows) -->
+    <section class="band">
+      <div class="split-section">
+        <div class="split-intro">
+          <span class="kicker">Build Process</span>
+          <h2>Implementation Log</h2>
+          <p>Built incrementally from bare hardware bring-up to verified automated host tests and live browser-based signal probes.</p>
         </div>
-        <div class="sub-card">
-          <h3>Alpha-Beta Tracker (6 Slots)</h3>
-          <p><code>alpha=0.65, beta=0.25</code> estimates <code>(vx, vy)</code> using wrap-safe <code>uint16_t</code> simulated millisecond timestamps sent in every <code>$T</code> packet. Cuts RMS velocity error under <code>&plusmn;2 u</code> noise from <code>30.18</code> down to <code>5.02 u/s</code> (6.0x cleaner).</p>
-        </div>
-        <div class="sub-card">
-          <h3>Threat Scoring &amp; Lead Solver</h3>
-          <p>Ranks targets by <code>TTI + 0.60 * slew_time - 0.50 * lock_bonus</code> to prevent jittery switching. Runs 4 fixed-point iterations projecting <code>t_lead = t_slew + 0.48 s</code> and fires only inside a <code>&plusmn;3.5 deg</code> gate.</p>
-        </div>
-        <div class="sub-card">
-          <h3>Zero-Framebuffer SSD1306 Driver</h3>
-          <p>Streams 5x7 glyphs directly from <code>PROGMEM</code> in <code>&le;19 B</code> I2C bursts (never starves UART RX) with an 8-row FNV-1a hash cache that skips unchanged rows, saving <code>1,024 B</code> (50% of Uno SRAM).</p>
-        </div>
-        <div class="sub-card">
-          <h3>Link-Loss Hardware Failsafe</h3>
-          <p>If valid telemetry stops for <code>&gt; 1000 ms</code>, Uno immediately drives Lock <code>D7</code> and Laser <code>D8</code> LOW, clears stale tracks, safe-parks Servo <code>~9</code> at <code>90 deg</code>, shows <code>SAFE: LINK LOST</code>, and auto-recovers on reconnect.</p>
-        </div>
-        <div class="sub-card">
-          <h3>Real-Hardware Deployment Path</h3>
-          <p>Because the Uno only consumes standard <code>$T,&lt;id,x,y&gt;</code> frames, the exact same Uno firmware can drop straight onto a real pan-tilt Servo/Laser turret fed by LiDAR or an OpenCV camera with zero Uno code changes.</p>
+        <div class="ruled-list">
+          <div class="ruled-item">
+            <div><div class="step-row-num">01</div><h3>Hardware Bring-Up</h3></div>
+            <p>Verified ILI9341 color order (<code>MADCTL=0x48</code>), OLED upright orientation (<code>0x3C</code>), SG90 servo bounds (<code>1000&ndash;2000 us</code>), and bidirectional UART echo.</p>
+          </div>
+          <div class="ruled-item">
+            <div><div class="step-row-num">02</div><h3>CRC-8 Framing</h3></div>
+            <p>Defined <code>$T</code> / <code>$C</code> ASCII packets at <code>38400</code> baud with 10 verified CRC-8/ATM test vectors and instant <code>$</code> resync.</p>
+          </div>
+          <div class="ruled-item">
+            <div><div class="step-row-num">03</div><h3>Uno Fire-Control</h3></div>
+            <p>Implemented the paged OLED driver, Alpha-Beta filter, threat scorer, 4-iteration lead solver, and 1 s link-loss safe-park inside 2 KB SRAM.</p>
+          </div>
+          <div class="ruled-item">
+            <div><div class="step-row-num">04</div><h3>Mega Plant &amp; HUD</h3></div>
+            <p>Added honest slew + 450 ms charge physics, cockpit TFT HUD, Wave 1/2 auto benchmark, Wave 3+ noise/curving targets, and hit-only 1 kHz buzzer.</p>
+          </div>
+          <div class="ruled-item">
+            <div><div class="step-row-num">05</div><h3>Signal Verification</h3></div>
+            <p>Verified live 50 Hz PWM on Oscilloscope, UART bursts on Logic Analyzer, and <code>14 / 14 PASS</code> C++ host unit tests with zero warnings.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Build Steps & Challenges -->
-    <section class="card">
-      <div class="section-head"><h2><svg class="lucide"><use href="#i-gauge"/></svg> Implementation Steps</h2></div>
-      <div class="steps-grid">
-        <div class="sub-card"><div class="step-num">STEP 01</div><h3>Hardware Bring-Up</h3><p>Verified ILI9341 colors (<code>MADCTL=0x48</code>), OLED upright orientation (<code>0x3C</code>), Servo bounds (<code>1000–2000 us</code>), and UART echo.</p></div>
-        <div class="sub-card"><div class="step-num">STEP 02</div><h3>CRC-8 Framing</h3><p>Defined <code>$T</code> / <code>$C</code> ASCII packets at <code>38400</code> baud with 10 verified CRC-8/ATM test vectors and instant <code>$</code> resync.</p></div>
-        <div class="sub-card"><div class="step-num">STEP 03</div><h3>Uno Fire-Control</h3><p>Implemented paged OLED driver, Alpha-Beta filter, threat scorer, 4-iter lead solver, and 1 s link-loss safe-park inside 2 KB SRAM.</p></div>
-        <div class="sub-card"><div class="step-num">STEP 04</div><h3>Mega Plant &amp; HUD</h3><p>Added honest slew + 450 ms charge physics, cockpit TFT HUD, Wave 1/2 auto benchmark, Wave 3+ noise/curving targets, and hit-only 1 kHz buzzer.</p></div>
-        <div class="sub-card"><div class="step-num">STEP 05</div><h3>Verification</h3><p>Verified live 50 Hz PWM on Oscilloscope, UART bursts on Logic Analyzer, and <code>14 / 14 PASS</code> C++ host tests with zero warnings.</p></div>
+    <!-- Engineering Constraints Table (3-Column Ruled Table) -->
+    <section class="band">
+      <div style="margin-bottom:18px;">
+        <span class="kicker">Trade-Offs</span>
+        <h2>Engineering Constraints &amp; Solutions</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%;">Constraint</th>
+              <th style="width:34%;">Root Cause</th>
+              <th>Resolution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>2 KB SRAM Limit on Uno</strong></td>
+              <td>Standard SSD1306 framebuffers reserve <code>1,024 B</code> and Arduino <code>String</code> fragments the heap.</td>
+              <td>Streamed <code>PROGMEM</code> glyphs in <code>&le;19 B</code> chunks with FNV-1a row caching &mdash; leaving <strong>816 B free SRAM</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>Variable Sim Speed (~1%)</strong></td>
+              <td>Assuming fixed wall-clock <code>dt</code> breaks velocity estimation when browser frame rate fluctuates.</td>
+              <td>Every <code>$T</code> frame sends a wrap-safe <code>uint16_t</code> simulated millisecond timestamp so velocity stays exact at any speed.</td>
+            </tr>
+            <tr>
+              <td><strong>Buzzer Current &amp; Lag</strong></td>
+              <td>Unrestricted <code>tone()</code> overloads the <code>42 ohm</code> buzzer load and stalls browser simulation to <code>0.12%</code>.</td>
+              <td>Added a <code>100 ohm</code> resistor on <code>D6</code> and switched to a hit-only <code>1 kHz / 50 ms</code> chirp so simulation recovers cleanly.</td>
+            </tr>
+            <tr>
+              <td><strong>Prototype Hoisting</strong></td>
+              <td><code>arduino-cli</code> hoists generated prototypes above custom <code>struct</code> definitions, breaking compilation.</td>
+              <td>Used primitive pointer parameters across all sketch functions so builds stay clean on both host <code>g++</code> and EWsim.</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section class="card">
-      <div class="section-head"><h2>Key Engineering Challenges Solved</h2></div>
-      <div class="challenge-grid">
-        <div class="ch-card"><h3>2 KB SRAM Limit on Uno</h3><p>Avoided standard <code>1,024 B</code> OLED framebuffers and Arduino <code>String</code> heap fragmentation by streaming <code>PROGMEM</code> glyphs in <code>&le;19 B</code> chunks with FNV-1a row caching — leaving <strong>816 B free SRAM</strong>.</p></div>
-        <div class="ch-card"><h3>Variable Browser Simulation Speed (~1%)</h3><p>Instead of assuming fixed wall-clock <code>dt</code>, every <code>$T</code> frame sends a wrap-safe <code>uint16_t</code> simulated millisecond timestamp so velocity estimation stays invariant at any speed.</p></div>
-        <div class="ch-card"><h3>Buzzer Current &amp; Simulation Lag</h3><p>Added a <code>100 ohm</code> current-limiting resistor on the <code>42 ohm</code> passive buzzer (<code>D6</code>) and switched from continuous SFX to a crisp hit-only <code>1 kHz / 50 ms</code> chirp so simulation recovers smoothly.</p></div>
-        <div class="ch-card"><h3>arduino-cli Auto-Prototype Hoisting</h3><p><code>arduino-cli</code> hoists generated prototypes above custom <code>struct</code> definitions. Using primitive pointer parameters across all sketch functions keeps builds clean on both host <code>g++</code> and EWsim.</p></div>
+    <!-- Hardware BOM & Exact EWsim Pinout -->
+    <section class="band">
+      <div style="margin-bottom:18px;">
+        <span class="kicker">Wiring Reference</span>
+        <h2>Hardware BOM &amp; Exact EWsim Pinout</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Board</th>
+              <th>Pins</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>ILI9341 240&times;320 SPI TFT</strong></td><td>Mega 2560</td><td><code>CS:D53 DC:D49 RS:D48 DI:D51 CK:D52 DO:D50</code></td><td>Tactical radar HUD &amp; status strip</td></tr>
+            <tr><td><strong>UART Cross-Link + GND</strong></td><td>Mega &harr; Uno</td><td><code>D18 TX1&rarr;RX0</code>, <code>D19 RX1&larr;TX1</code>, <code>GND&mdash;GND</code></td><td>Full-duplex <code>38400</code> CRC-8 link</td></tr>
+            <tr><td><strong>SSD1306 128&times;64 I2C OLED</strong></td><td>Uno</td><td><code>SDA:A4 SCL:A5</code> (<code>0x3C</code>, 400 kHz)</td><td>Live telemetry, failsafe &amp; free RAM</td></tr>
+            <tr><td><strong>SG90 Servo Motor</strong></td><td>Uno</td><td><code>Sig:~9</code> (<code>1000&ndash;2000 us</code>), <code>5V / GND</code></td><td>Turret actuator (safe-parks 90&deg;)</td></tr>
+            <tr><td><strong>Lock &amp; Laser LEDs</strong></td><td>Uno</td><td><code>Lock:D7</code> (yellow), <code>Laser:D8</code> (red)</td><td>Lock status &amp; 120 ms fire pulse</td></tr>
+            <tr><td><strong>Passive Buzzer + 100 ohm</strong></td><td>Mega 2560</td><td><code>D6 &rarr; 100 ohm &rarr; +</code>, <code>&minus; &rarr; GND</code></td><td>Hit-only 1 kHz (50 ms) chirp</td></tr>
+            <tr><td><strong>Pot, Buttons, Joystick</strong></td><td>Mega 2560</td><td><code>Pot:A2 Mode:D24 Swarm:D26 Joy:A0/A1/D22</code></td><td>Slew knob (30&ndash;180 deg/s) &amp; overrides</td></tr>
+            <tr><td><strong>Oscilloscope &amp; Logic Analyzer</strong></td><td>Test Bench</td><td><code>Ch1:Uno~9</code> / <code>D0:D18 D1:D19 D2:Uno8</code></td><td>Live 50 Hz PWM &amp; UART bursts</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
-
-    <!-- Hardware BOM & Pinout -->
-    <section class="card" style="overflow-x:auto;">
-      <div class="section-head"><h2>Hardware BOM &amp; Exact EWsim Pinout</h2></div>
-      <table>
-        <thead>
-          <tr><th>Component</th><th>Board</th><th>Pins</th><th>Role</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>ILI9341 240&times;320 SPI TFT</td><td>Mega 2560</td><td><code>CS:D53 DC:D49 RS:D48 DI:D51 CK:D52 DO:D50</code></td><td>Tactical radar HUD &amp; status strip</td></tr>
-          <tr><td>UART Cross-Link + GND</td><td>Mega &harr; Uno</td><td><code>D18 TX1&rarr;RX0</code>, <code>D19 RX1&larr;TX1</code>, <code>GND&mdash;GND</code></td><td>Full-duplex <code>38400</code> CRC-8 link</td></tr>
-          <tr><td>SSD1306 128&times;64 I2C OLED</td><td>Uno</td><td><code>SDA:A4 SCL:A5</code> (<code>0x3C</code>, 400 kHz)</td><td>Live telemetry, failsafe &amp; free RAM</td></tr>
-          <tr><td>SG90 Servo Motor</td><td>Uno</td><td><code>Sig:~9</code> (<code>1000–2000 us</code>), <code>5V / GND</code></td><td>Turret actuator (safe-parks 90&deg;)</td></tr>
-          <tr><td>Lock &amp; Laser LEDs</td><td>Uno</td><td><code>Lock:D7</code> (yellow), <code>Laser:D8</code> (red)</td><td>Lock status &amp; 120 ms fire pulse</td></tr>
-          <tr><td>Passive Buzzer + 100 ohm</td><td>Mega 2560</td><td><code>D6 &rarr; 100 ohm &rarr; +</code>, <code>&minus; &rarr; GND</code></td><td>Hit-only 1 kHz (50 ms) chirp</td></tr>
-          <tr><td>Pot, Buttons, Joystick</td><td>Mega 2560</td><td><code>Pot:A2 Mode:D24 Swarm:D26 Joy:A0/A1/D22</code></td><td>Slew knob (30–180 deg/s) &amp; overrides</td></tr>
-          <tr><td>Oscilloscope &amp; Logic Analyzer</td><td>Test Bench</td><td><code>Ch1:Uno~9</code> / <code>D0:D18 D1:D19 D2:Uno8</code></td><td>Live 50 Hz PWM &amp; UART bursts</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <footer>
-      PROJECT HELIOS / EWSIM.IO PROJECT #156 / GITHUB: MEDHARMURTHY/DRONE_EMBEDDED
-    </footer>
   </main>
+
+  <footer>
+    <span>Project HELIOS &middot; Embedded 101 National Edition</span>
+    <span>
+      <a href="index.html">Story Demo</a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://ewsim.io/projects/156" target="_blank" rel="noopener">EWsim #156</a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://github.com/medharmurthy/drone_embedded" target="_blank" rel="noopener">GitHub</a>
+    </span>
+  </footer>
 
   <script>
     (() => {
       'use strict';
 
       const SIM_TICK_MS = 150;
-      const LASER_CHARGE_MS = 450;
       const LASER_LATCH_MS = 120;
       const LINK_TIMEOUT_MS = 1000;
       const DEG2RAD = Math.PI / 180;
@@ -792,10 +998,10 @@
 
       const lCanvas = document.getElementById('labCanvas');
       const lCtx = lCanvas.getContext('2d');
-      function renderLab(laserOn) {
+      function renderLab() {
         const W = lCanvas.width, H = lCanvas.height;
-        lCtx.fillStyle = '#06090d'; lCtx.fillRect(0, 0, W, H);
-        lCtx.strokeStyle = '#131b26'; lCtx.lineWidth = 1;
+        lCtx.fillStyle = '#0b0e11'; lCtx.fillRect(0, 0, W, H);
+        lCtx.strokeStyle = '#161f29'; lCtx.lineWidth = 1;
         for (let x = 0; x < W; x += 30) { lCtx.beginPath(); lCtx.moveTo(x, 0); lCtx.lineTo(x, H); lCtx.stroke(); }
         for (let y = 0; y < H; y += 26) { lCtx.beginPath(); lCtx.moveTo(0, y); lCtx.lineTo(W, y); lCtx.stroke(); }
 
@@ -811,8 +1017,8 @@
         lCtx.stroke();
         lCtx.fillStyle = '#64748b'; lCtx.fillText('50 Hz PWM | 5 V', 12, 138);
 
-        lCtx.strokeStyle = '#232d3b'; lCtx.beginPath(); lCtx.moveTo(298, 8); lCtx.lineTo(298, H - 8); lCtx.stroke();
-        lCtx.fillStyle = '#8b9bb0'; lCtx.fillText('LOGIC ANALYZER (UART + LASER)', 314, 16);
+        lCtx.strokeStyle = '#25303d'; lCtx.beginPath(); lCtx.moveTo(298, 8); lCtx.lineTo(298, H - 8); lCtx.stroke();
+        lCtx.fillStyle = '#94a3b8'; lCtx.fillText('LOGIC ANALYZER (UART + LASER)', 314, 16);
 
         const chs = [
           { k: 'd0', l: 'D0 TX1', c: '#eab308', yb: 52, yh: 34 },
@@ -839,7 +1045,7 @@
       document.getElementById('btnMode').addEventListener('click', (e) => {
         mode = mode === 0 ? 1 : 0;
         e.currentTarget.textContent = `Mode: ${mode === 0 ? 'AUTO-LEAD' : 'AUTO-NOLEAD'}`;
-        e.currentTarget.className = mode === 0 ? 'btn-green' : '';
+        e.currentTarget.className = mode === 0 ? 'btn btn-accent' : 'btn btn-quiet';
         log(`[MODE] Switched to ${mode === 0 ? 'AUTO-LEAD' : 'AUTO-NOLEAD'}`, mode === 0 ? 'ok' : 'warn');
       });
       document.getElementById('btnNoise').addEventListener('click', (e) => {
@@ -884,7 +1090,7 @@
         document.getElementById('unoNode').classList.toggle('dead', failsafe);
         const ut = document.getElementById('uartTag');
         ut.textContent = uartCut ? 'LINK LOST' : 'CRC-8 OK / 0 ERR';
-        ut.className = uartCut ? 'tag tag-err mono' : 'tag tag-ok mono';
+        ut.className = uartCut ? 'status-line err' : 'status-line';
 
         const oled = document.getElementById('oledBox');
         oled.classList.toggle('failsafe', failsafe);
@@ -901,12 +1107,12 @@
         document.getElementById('servoCmdLine').setAttribute('x2', (105 + Math.cos(cr) * 72).toFixed(1));
         document.getElementById('servoCmdLine').setAttribute('y2', (88 - Math.sin(cr) * 72).toFixed(1));
         document.getElementById('servoAngTxt').textContent = `${shown.toFixed(1)}° (D9)`;
-        document.getElementById('ledLock').style.background = (!failsafe && lockId >= 0) ? '#eab308' : '#3a3214';
-        document.getElementById('ledLaser').style.background = laserOn ? '#ef4444' : '#3b1616';
-        document.getElementById('ledBuzz').style.background = buzzOn ? '#0ea5e9' : '#142233';
+        document.getElementById('ledLock').style.background = (!failsafe && lockId >= 0) ? '#eab308' : '#dcd9d0';
+        document.getElementById('ledLaser').style.background = laserOn ? '#d9480f' : '#dcd9d0';
+        document.getElementById('ledBuzz').style.background = buzzOn ? '#141517' : '#dcd9d0';
         document.getElementById('buzzLbl').textContent = buzzOn ? '1.0 KHZ' : 'BUZZ D6';
 
-        renderLab(laserOn);
+        renderLab();
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
