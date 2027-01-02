@@ -243,17 +243,23 @@
       padding: 1px 4px;
     }
 
-    /* Asymmetric Live Bench */
+    /* Open Translucent Live Bench */
     .bench-layout {
-      display: grid;
-      grid-template-columns: minmax(230px, 0.34fr) minmax(0, 1fr);
-      gap: 22px;
-      align-items: start;
+      display: flex;
+      gap: 28px;
+      align-items: flex-start;
+      background: var(--tile);
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule);
+      padding: 20px 22px;
     }
     .bench-rail {
+      flex: 0 0 250px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      padding-right: 22px;
+      border-right: 1px solid var(--rule);
     }
     .bench-controls {
       display: flex;
@@ -300,15 +306,20 @@
 
     /* Bench Right Stage */
     .bench-stage {
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       min-width: 0;
     }
     .stage-block {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
+    }
+    .stage-block + .stage-block {
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
     }
     .sub-label {
       font-family: var(--mono);
@@ -319,13 +330,15 @@
       color: var(--muted);
     }
     .expander {
-      background: var(--tile);
-      border: 1px solid var(--rule);
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
     }
     .expander summary {
       list-style: none;
       cursor: pointer;
-      padding: 11px 16px;
+      padding: 10px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -349,7 +362,7 @@
     }
     .expander[open] summary::after { content: "−"; }
     .expander-body {
-      padding: 14px 16px;
+      padding: 12px 0;
     }
     .notes-list {
       margin: 0;
@@ -375,16 +388,15 @@
     }
     .build-meta strong { color: var(--ink); }
     .mcu-bridge {
-      display: grid;
-      grid-template-columns: 1fr 128px 1fr;
+      display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 10px 14px;
-      background: var(--tile);
-      border: 1px solid var(--rule);
-      border-top: 1px solid var(--rule-strong);
+      justify-content: space-between;
+      gap: 16px;
+      padding: 4px 0;
+      background: transparent;
+      border: 0;
     }
-    .mcu-node { padding: 4px 0; }
+    .mcu-node { flex: 1; padding: 2px 0; }
     .mcu-node.uno.dead .mcu-name { color: var(--accent); }
     .mcu-name {
       font-family: var(--display);
@@ -398,6 +410,7 @@
     .mcu-spec { font-family: var(--mono); font-size: 10.5px; color: var(--body); margin-top: 4px; }
 
     .wire-mid {
+      flex: 0 0 120px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -430,11 +443,13 @@
     .pkt-strip {
       display: flex;
       flex-direction: column;
-      background: var(--tile);
-      border: 1px solid var(--rule);
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
     }
     .pkt-row {
-      padding: 6px 10px;
+      padding: 5px 0;
       background: transparent;
       font-family: var(--mono);
       font-size: 11.5px;
@@ -446,14 +461,15 @@
     .pkt-dir-tx { color: var(--ink); font-weight: 700; }
     .pkt-dir-rx { color: var(--accent); font-weight: 700; }
 
-    /* Uno I/O Row: Dark OLED + Servo on Paper */
+    /* Uno I/O Row: Dark OLED + Servo */
     .uno-io-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
       align-items: center;
     }
     .oled {
+      flex: 1 1 260px;
       background: var(--well);
       border: 1px solid var(--rule-strong);
       padding: 10px 12px;
@@ -467,30 +483,35 @@
     .oled.failsafe { color: #fca5a5; border-color: var(--accent); }
 
     .servo-area {
+      flex: 0 1 240px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .led-trio {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
       width: 100%;
-      background: var(--tile);
-      border: 1px solid var(--rule);
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--rule);
+      padding-top: 8px;
       font-family: var(--mono);
       font-size: 10.5px;
       text-align: center;
       color: var(--muted);
     }
     .led-cell {
-      padding: 8px 4px;
+      flex: 1;
+      padding: 2px 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 5px;
     }
-    .led-cell + .led-cell { border-left: 1px solid var(--rule); }
+    .led-cell + .led-cell { border-left: 0; }
     .bulb {
       width: 11px;
       height: 11px;
@@ -536,7 +557,7 @@
     .log-err { color: #f87171; }
     .log-t { color: #64748b; margin-right: 8px; }
 
-    /* Compact 4-Column Horizontal Steps Strip */
+    /* Editorial Vertical Numbered List */
     .section-bar {
       display: flex;
       flex-wrap: wrap;
@@ -550,40 +571,48 @@
       color: var(--muted);
       margin: 0;
     }
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      background: var(--tile);
-      border: 1px solid var(--rule);
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-width: 82ch;
       border-top: 1px solid var(--rule-strong);
     }
-    .step-cell {
-      padding: 14px 16px;
-    }
-    .step-cell + .step-cell {
-      border-left: 1px solid var(--rule);
-    }
-    .step-cell p {
-      margin: 6px 0 0;
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--body);
+    .steps-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--rule);
     }
     .step-row-num {
+      flex: 0 0 28px;
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
       color: var(--accent);
       letter-spacing: 0.08em;
-      margin-bottom: 2px;
+    }
+    .step-text {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--body);
+    }
+    .step-text strong {
+      font-family: var(--display);
+      font-size: 17px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-right: 8px;
     }
 
     /* Live EWsim Circuit Spotlight */
     .ewsim-spotlight {
       background: var(--tile);
-      border: 1px solid var(--rule-strong);
+      border: 0;
       border-left: 3px solid var(--accent);
-      padding: 18px 20px;
+      padding: 18px 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -626,19 +655,22 @@
     footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule-strong); }
     footer a:hover { border-bottom-color: var(--accent); color: var(--accent); }
 
-    @media (max-width: 1024px) {
-      .bench-layout { grid-template-columns: 1fr; gap: 20px; }
-    }
     @media (max-width: 960px) {
-      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .step-cell:nth-child(3) { border-left: 0; border-top: 1px solid var(--rule); }
-      .step-cell:nth-child(4) { border-top: 1px solid var(--rule); }
+      .bench-layout { flex-direction: column; gap: 18px; }
+      .bench-rail {
+        flex: none;
+        width: 100%;
+        padding-right: 0;
+        border-right: 0;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--rule);
+      }
     }
     @media (max-width: 680px) {
       .masthead-inner, .wrap, footer { padding-left: 16px; padding-right: 16px; }
-      .uno-io-grid, .mcu-bridge, .steps-grid { grid-template-columns: 1fr; gap: 10px; }
-      .step-cell + .step-cell { border-left: 0; border-top: 1px solid var(--rule); }
-      .wire-mid { flex-direction: row; justify-content: center; }
+      .mcu-bridge { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .wire-mid { flex: none; flex-direction: row; width: 100%; justify-content: flex-start; }
+      .steps-list li { flex-direction: column; gap: 4px; }
     }
   </style>
 </head>
@@ -806,28 +838,24 @@
         </div>
         <p class="section-note">Runs in fixed static memory on a 2 KB Arduino Uno with zero external tracking libraries.</p>
       </div>
-      <div class="steps-grid">
-        <div class="step-cell">
-          <div class="step-row-num">01</div>
-          <h3>Safe Serial Link</h3>
-          <p>Mega sends drone <code>(x, y)</code> over <code>38400</code>-baud UART with a <code>CRC-8</code> checksum so corrupted packets are dropped immediately.</p>
-        </div>
-        <div class="step-cell">
-          <div class="step-row-num">02</div>
-          <h3>Velocity Filter</h3>
-          <p>Alpha-Beta filter (<code>alpha=0.65, beta=0.25</code>) cuts jitter for <strong>6&times; cleaner speed</strong>, using timestamps inside each packet.</p>
-        </div>
-        <div class="step-cell">
-          <div class="step-row-num">03</div>
-          <h3>Lead Aiming</h3>
-          <p>Projects where each drone will be after turret rotation plus the <code>0.45 s</code> charge, aiming ahead within <code>&plusmn;3.5&deg;</code>.</p>
-        </div>
-        <div class="step-cell">
-          <div class="step-row-num">04</div>
-          <h3>2 KB RAM &amp; Failsafe</h3>
-          <p>Flash-streamed OLED saves <code>1 KB</code> RAM (<strong>816 B free</strong>). If packets stop <code>&gt; 1 s</code>, laser cuts off and servo parks at <code>90&deg;</code>.</p>
-        </div>
-      </div>
+      <ol class="steps-list">
+        <li>
+          <span class="step-row-num">01</span>
+          <span class="step-text"><strong>Safe Serial Link</strong>Mega sends drone <code>(x, y)</code> over <code>38400</code>-baud UART with a <code>CRC-8</code> checksum so corrupted packets are dropped immediately.</span>
+        </li>
+        <li>
+          <span class="step-row-num">02</span>
+          <span class="step-text"><strong>Velocity Filter</strong>Alpha-Beta filter (<code>alpha=0.65, beta=0.25</code>) cuts jitter for <strong>6&times; cleaner speed</strong>, using timestamps inside each packet.</span>
+        </li>
+        <li>
+          <span class="step-row-num">03</span>
+          <span class="step-text"><strong>Lead Aiming</strong>Projects where each drone will be after turret rotation plus the <code>0.45 s</code> charge, aiming ahead within <code>&plusmn;3.5&deg;</code>.</span>
+        </li>
+        <li>
+          <span class="step-row-num">04</span>
+          <span class="step-text"><strong>2 KB RAM &amp; Failsafe</strong>Flash-streamed OLED saves <code>1 KB</code> RAM (<strong>816 B free</strong>). If packets stop <code>&gt; 1 s</code>, laser cuts off and servo parks at <code>90&deg;</code>.</span>
+        </li>
+      </ol>
     </section>
 
     <!-- Band 4: Live EWsim Circuit Spotlight + Collapsible Reviewer Notes -->

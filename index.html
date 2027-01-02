@@ -193,38 +193,40 @@
     .btn-quiet:hover { border-color: var(--ink); color: var(--ink); }
     .btn-lg { padding: 9px 15px; font-size: 13px; }
 
-    /* ==================== ASYMMETRIC EDITORIAL GRID ==================== */
+    /* ==================== TWO-PANE COMMAND LAYOUT ==================== */
     .wrap {
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
       max-width: 1380px;
       margin: 0 auto;
-      padding: 10px 20px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.56fr) minmax(350px, 1fr);
-      gap: 16px;
+      padding: 0 20px;
+      display: flex;
       align-items: stretch;
       overflow: hidden;
     }
     .stage-col {
+      flex: 1 1 62%;
       display: flex;
       flex-direction: column;
       gap: 8px;
       min-width: 0;
       min-height: 0;
       height: 100%;
-      padding-right: 0;
+      padding: 12px 22px 10px 0;
     }
     .rail-col {
+      flex: 0 0 430px;
+      max-width: 42%;
+      min-width: 340px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-width: 0;
+      gap: 0;
       min-height: 0;
       height: 100%;
-      padding-left: 0;
-      border-left: 0;
+      background: var(--tile);
+      border-left: 1px solid var(--rule-strong);
+      padding: 14px 20px;
       overflow: hidden;
     }
 
@@ -357,21 +359,21 @@
       margin-top: 12px;
     }
 
-    /* Overlay Ruled Comparison Columns */
+    /* Overlay Inline Comparison Columns */
     .compare-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
+      display: flex;
+      align-items: stretch;
+      gap: 24px;
       margin: 10px 0 2px;
       border-top: 1px solid var(--rule-strong);
       border-bottom: 1px solid var(--rule-strong);
     }
     .compare-cell {
-      padding: 9px 14px 9px 0;
+      flex: 1 1 0;
+      padding: 9px 0;
     }
     .compare-cell + .compare-cell {
-      padding-left: 14px;
-      padding-right: 0;
+      padding-left: 24px;
       border-left: 1px solid var(--rule);
     }
     .ct-lbl {
@@ -393,22 +395,25 @@
     .compare-cell.accent .ct-val { color: var(--accent); }
     .ct-sub { font-size: 11.5px; color: var(--muted); }
 
-    /* Under-Radar Ruled Meter Strip */
+    /* Under-Radar Open Meter Bar */
     .meters-strip {
       flex: 0 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      align-items: center;
+      gap: 24px;
       margin-top: 0;
-      background: var(--tile);
-      border: 1px solid var(--rule);
-      padding: 0 14px;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--rule);
+      padding: 8px 0 4px;
     }
     .meter-cell {
-      padding: 8px 14px 8px 0;
+      flex: 1 1 0;
+      padding: 0;
     }
     .meter-cell + .meter-cell {
-      padding: 8px 0 8px 14px;
-      border-left: 1px solid var(--rule);
+      padding: 0;
+      border-left: 0;
     }
     .meter-head {
       display: flex;
@@ -422,8 +427,8 @@
       margin-bottom: 5px;
     }
     .meter-head strong { color: var(--ink); font-weight: 700; }
-    .hp-blocks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-    .hp-seg { height: 5px; background: var(--ink); }
+    .hp-blocks { display: flex; gap: 5px; }
+    .hp-seg { flex: 1; height: 5px; background: var(--ink); }
     .hp-seg.accent { background: var(--accent); }
     .hp-seg.off { background: var(--rule); }
     .chg-track { height: 5px; background: var(--rule); overflow: hidden; }
@@ -441,36 +446,42 @@
       color: var(--muted);
     }
 
-    /* ==================== RIGHT EDITORIAL RAIL ==================== */
+    /* ==================== CONTINUOUS RIGHT RAIL ==================== */
     .rail-section {
       flex: 0 0 auto;
-      background: var(--tile);
-      border: 1px solid var(--rule);
-      padding: 12px 15px;
-      margin-bottom: 0;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      padding: 14px 0;
+      margin: 0;
     }
+    .rail-section:first-child { padding-top: 0; padding-bottom: 0; }
     .rail-section.rail-joy {
-      flex: 1.4 1 auto;
-      min-height: 152px;
+      flex: 0 0 auto;
+      padding: 16px 0;
       display: flex;
       flex-direction: column;
     }
     .rail-section.rail-grow {
       flex: 0 1 auto;
       min-height: 0;
+      border-bottom: 1px solid var(--rule);
+      padding: 14px 0;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
       overflow: hidden;
     }
     .rail-section.rail-link {
-      padding: 11px 15px;
+      padding: 14px 0 0;
+      border-top: 0;
+      border-bottom: 0;
     }
     .rail-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
       font-family: var(--mono);
       font-size: 10.5px;
       font-weight: 700;
@@ -479,71 +490,83 @@
       color: var(--muted);
     }
 
-    /* 01-03 Compact Horizontal Story Grid */
+    /* 01-03 Horizontal Story Tab Strip */
     .step-list {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
     }
     .step-item {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 3px;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
       text-align: left;
-      padding: 8px 9px;
+      padding: 2px 0 10px;
+      margin-bottom: -1px;
       background: transparent;
-      border: 1px solid var(--rule);
-      border-left-width: 2px;
+      border: 0;
+      border-bottom: 2px solid transparent;
       color: var(--body);
       cursor: pointer;
     }
-    .step-item:hover { background: var(--paper-alt); }
+    .step-item:hover { color: var(--ink); }
     .step-num {
       font-family: var(--mono);
       font-size: 10px;
       font-weight: 700;
       color: var(--muted);
     }
-    .step-meta { display: flex; flex-direction: column; gap: 1px; }
-    .step-meta strong { font-size: 12px; line-height: 1.2; color: var(--ink); font-weight: 600; }
-    .step-meta span { font-size: 10.5px; line-height: 1.25; color: var(--muted); }
+    .step-meta { display: flex; align-items: baseline; gap: 4px; }
+    .step-meta strong { font-size: 12px; line-height: 1.2; color: var(--ink); font-weight: 600; white-space: nowrap; }
+    .step-meta span { display: none; }
 
     .step-item.active-lead,
     .step-item.active-nolead,
     .step-item.active-free {
-      border-left-color: var(--accent);
-      background: var(--accent-dim);
+      border-bottom-color: var(--accent);
+      background: transparent;
     }
     .step-item.active-lead .step-num,
     .step-item.active-nolead .step-num,
     .step-item.active-free .step-num { color: var(--accent); }
     .step-item.done .step-num { color: var(--ink); }
 
-    /* Side-by-Side Accuracy Comparison */
+    /* Side-by-Side Inline Accuracy Readout */
     .score-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
+      display: flex;
+      align-items: stretch;
+      gap: 22px;
     }
-    .score-row { padding: 3px 12px 3px 0; }
+    .score-row {
+      flex: 1 1 0;
+      padding: 0;
+      border: 0;
+    }
     .score-row + .score-row {
-      padding: 3px 0 3px 12px;
-      border-left: 1px solid var(--rule);
+      padding: 0;
+      border: 0;
     }
     .score-top {
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 6px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
     }
-    .score-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .score-name {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
     .score-pct {
       font-family: var(--display);
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 700;
-      line-height: 1;
+      line-height: 1.05;
       letter-spacing: 0.02em;
       color: var(--ink);
     }
@@ -553,6 +576,7 @@
       font-size: 10.5px;
       color: var(--muted);
       margin-top: 3px;
+      white-space: nowrap;
     }
     .bar-bg { height: 5px; background: var(--rule); margin-top: 7px; overflow: hidden; }
     .bar-fill { height: 100%; width: 0%; background: var(--ink); transition: width 0.25s ease; }
@@ -560,15 +584,14 @@
 
     /* Dark-Bezel KY-023 Control Stick Widget */
     .joy-layout {
-      flex: 1 1 auto;
-      display: grid;
-      grid-template-columns: clamp(112px, 18vh, 168px) minmax(0, 1fr);
+      display: flex;
+      align-items: stretch;
       gap: 16px;
-      align-items: center;
     }
     .joy-pad {
-      width: clamp(112px, 18vh, 168px);
-      height: clamp(112px, 18vh, 168px);
+      flex: 0 0 auto;
+      width: clamp(112px, 16vh, 146px);
+      height: clamp(112px, 16vh, 146px);
       background: var(--well);
       border: 1px solid var(--rule-strong);
       touch-action: none;
@@ -577,7 +600,7 @@
       display: block;
     }
     .joy-pad.dragging { cursor: grabbing; border-color: var(--accent); }
-    .joy-stats { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .joy-stats { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0; }
     .joy-kv {
       display: flex;
       justify-content: space-between;
@@ -618,14 +641,14 @@
     .free-controls {
       display: none;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--rule);
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 0;
+      border-top: 0;
     }
     .free-controls.show { display: flex; }
-    .free-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .free-btn-row .btn { padding: 5px 8px; font-size: 12px; }
+    .free-btn-row { display: flex; gap: 6px; }
+    .free-btn-row .btn { flex: 1; padding: 5px 8px; font-size: 12px; }
     .slider-line {
       display: flex;
       align-items: center;
@@ -686,19 +709,30 @@
 
     @media (max-width: 980px) {
       html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
-      .wrap { grid-template-columns: 1fr; height: auto; overflow: visible; padding-top: 14px; }
-      .stage-col, .rail-col { height: auto; overflow: visible; }
+      .wrap { flex-direction: column; height: auto; overflow: visible; padding: 12px 16px; }
+      .stage-col { padding: 0 0 16px 0; height: auto; overflow: visible; }
+      .rail-col {
+        flex: none;
+        max-width: none;
+        min-width: 0;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        border-left: 0;
+        border-top: 1px solid var(--rule-strong);
+        padding: 14px 16px;
+      }
       .radar-stage { aspect-ratio: 760 / 470; }
       #radarCanvas { width: 100%; height: 100%; }
       .rail-section.rail-joy { flex: 0 0 auto; min-height: 0; }
-      .joy-layout { grid-template-columns: 108px minmax(0, 1fr); }
       .joy-pad { width: 108px; height: 108px; }
       .rail-section.rail-grow { overflow: visible; }
     }
     @media (max-width: 600px) {
       .masthead-inner, .wrap, footer { padding-left: 14px; padding-right: 14px; }
-      .step-list, .score-grid, .compare-grid, .meters-strip { grid-template-columns: 1fr; }
-      .score-row + .score-row, .compare-cell + .compare-cell, .meter-cell + .meter-cell {
+      .step-list { flex-wrap: wrap; gap: 12px; }
+      .score-grid, .compare-grid, .meters-strip { flex-direction: column; gap: 12px; }
+      .compare-cell + .compare-cell {
         padding-left: 0;
         border-left: 0;
         border-top: 1px solid var(--rule);
@@ -880,7 +914,7 @@
           </button>
           <button class="step-item" id="stepBtn2" type="button">
             <span class="step-num">02</span>
-            <span class="step-meta"><strong>With HELIOS Prediction</strong><span>Same 3 drones, aims ahead</span></span>
+            <span class="step-meta"><strong>HELIOS Prediction</strong><span>Same 3 drones, aims ahead</span></span>
           </button>
           <button class="step-item" id="stepBtn3" type="button">
             <span class="step-num">03</span>
@@ -898,7 +932,7 @@
               <span class="score-name">No Prediction</span>
               <span id="sbNoPct" class="score-pct">--</span>
             </div>
-            <div id="sbNoDetail" class="score-detail">Stopped: 0 / 3 &middot; Shots: 0 / 0</div>
+            <div id="sbNoDetail" class="score-detail">0/3 stopped &middot; 0/0 hits</div>
             <div class="bar-bg"><div id="sbNoBar" class="bar-fill"></div></div>
           </div>
           <div class="score-row">
@@ -906,7 +940,7 @@
               <span class="score-name">HELIOS Lead</span>
               <span id="sbLdPct" class="score-pct accent">--</span>
             </div>
-            <div id="sbLdDetail" class="score-detail">Stopped: 0 / 3 &middot; Shots: 0 / 0</div>
+            <div id="sbLdDetail" class="score-detail">0/3 stopped &middot; 0/0 hits</div>
             <div class="bar-bg"><div id="sbLdBar" class="bar-fill accent"></div></div>
           </div>
         </div>
@@ -950,7 +984,7 @@
         <p id="storyCopy" class="story-copy">
           Click <strong>Start Demo: Without Prediction</strong> to watch three fast drones cross our airspace while the turret fires without any lead calculation.
         </p>
-        <div class="action-row" id="storyQuickActions">
+        <div class="action-row" id="storyQuickActions" style="display:none;">
           <button id="btnSkipPart2" class="btn btn-accent" type="button" style="display:none;">
             <span>Skip to Part 2</span>
             <svg class="lucide lucide-sm"><use href="#i-arrow-right"/></svg>
@@ -1281,6 +1315,7 @@
         const phaseTag = document.getElementById('phaseTag');
         const skipBtn = document.getElementById('btnSkipPart2');
         const restartBtn = document.getElementById('btnRestartTop');
+        const quickActions = document.getElementById('storyQuickActions');
         const freeCtrl = document.getElementById('freeControls');
 
         const s1 = document.getElementById('stepBtn1');
@@ -1292,6 +1327,7 @@
         freeCtrl.classList.remove('show');
         skipBtn.style.display = 'none';
         restartBtn.style.display = 'none';
+        quickActions.style.display = (phase === 'nolead' || phase === 'intermission' || phase === 'lead' || phase === 'finale') ? 'flex' : 'none';
 
         if (phase === 'start') {
           kicker.textContent = 'Level-5 Airspace Alert';
@@ -1345,11 +1381,11 @@
         const noPct = stats.noShots > 0 ? Math.round((stats.noHits * 100) / stats.noShots) : null;
         const ldPct = stats.ldShots > 0 ? Math.round((stats.ldHits * 100) / stats.ldShots) : null;
         document.getElementById('sbNoPct').textContent = noPct === null ? '--' : `${noPct}%`;
-        document.getElementById('sbNoDetail').textContent = `Stopped: ${stats.noStopped} / 3 · Shots: ${stats.noHits} / ${stats.noShots}`;
+        document.getElementById('sbNoDetail').textContent = `${stats.noStopped}/3 stopped · ${stats.noHits}/${stats.noShots} hits`;
         document.getElementById('sbNoBar').style.width = `${noPct || 0}%`;
 
         document.getElementById('sbLdPct').textContent = ldPct === null ? '--' : `${ldPct}%`;
-        document.getElementById('sbLdDetail').textContent = `Stopped: ${stats.ldStopped} / 3 · Shots: ${stats.ldHits} / ${stats.ldShots}`;
+        document.getElementById('sbLdDetail').textContent = `${stats.ldStopped}/3 stopped · ${stats.ldHits}/${stats.ldShots} hits`;
         document.getElementById('sbLdBar').style.width = `${ldPct || 0}%`;
 
         // Base HP blocks
